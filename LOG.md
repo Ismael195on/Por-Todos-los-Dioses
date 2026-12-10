@@ -121,3 +121,81 @@ Implementar la funcionalidad descrita en `AGENTS.md`: app Kotlin Multiplatform (
 ## Archivos tocados (resumen)
 - Modificados: `gradle/libs.versions.toml`, `build.gradle.kts`, `shared/build.gradle.kts`, `androidApp/build.gradle.kts`, `desktopApp/build.gradle.kts`, `androidApp/src/main/AndroidManifest.xml`, `androidApp/src/main/kotlin/com/example/todoslosdioses/MainActivity.kt`, `desktopApp/src/main/kotlin/com/example/todoslosdioses/main.kt`, `shared/src/commonMain/kotlin/com/example/todoslosdioses/App.kt`.
 - Creados: `androidApp/google-services.json` (copia), `shared/src/commonMain/kotlin/com/example/todoslosdioses/model/Movie.kt`, `shared/src/commonMain/kotlin/com/example/todoslosdioses/data/MovieRepository.kt`, `shared/src/commonMain/kotlin/com/example/todoslosdioses/data/FirestoreMovieRepository.kt`, `shared/src/commonMain/kotlin/com/example/todoslosdioses/data/FirebaseInit.kt`, `shared/src/commonMain/kotlin/com/example/todoslosdioses/viewmodel/MovieViewModel.kt`, `shared/src/commonMain/kotlin/com/example/todoslosdioses/ui/MoviesScreen.kt`, `shared/src/androidMain/kotlin/com/example/todoslosdioses/data/FirebaseInit.android.kt`, `shared/src/jvmMain/kotlin/com/example/todoslosdioses/data/FirebaseInit.jvm.kt`, `LOG.md`.
+
+---
+
+## 2 - Ismael
+
+### Objetivo
+Revisar la pantalla de registro existente y ajustar/rehacer el ViewModel de registro para que esté alineado con la clase `Usuario` del proyecto (`model/appdata/Usuario.kt`), manteniendo la arquitectura MVVM del proyecto (Screen -> ViewModel -> Repository -> Firestore).
+
+### Análisis realizado
+- Se revisó la estructura real del proyecto KMP `TodosLosDioses` (`shared`, `androidApp`, `desktopApp`).
+- Se inspeccionó la pantalla de registro existente: `shared/src/commonMain/kotlin/com/example/todoslosdioses/ui/screens/registro/RegistrarUScreen.kt`.
+- Se inspeccionó el ViewModel existente: `shared/src/commonMain/kotlin/com/example/todoslosdioses/ui/screens/registro/RegistrarUViewModel.kt`.
+- Se revisó el modelo real: `shared/src/commonMain/kotlin/com/example/todoslosdioses/model/appdata/Usuario.kt`.
+- Se revisaron modelos relacionados para contexto del dominio: `Rol.kt`, `roles/Dios.kt`, `roles/Humano.kt`, `appdata/Caracteristicas.kt`.
+- Se revisaron patrones existentes del proyecto: `MovieViewModel`, `MovieRepository`, `FirestoreMovieRepository`, `MoviesScreen`, `AppNavHost`, `App.kt`.
+
+### Problemas detectados en la implementación previa de registro
+- `RegistrarUViewModel.kt` importaba clases de otros proyectos no existentes en este módulo (`UserM`, `UserRepository` de otro paquete, `ImageRepository`, `sesion` de `appentregableej1/ejemploktorclient`).
+- El ViewModel usaba un modelo ajeno (`UserM`) con campos que no corresponden a `Usuario` (`pass`, `fecha_nac`, `foto`).
+- El ViewModel dependía de APIs Android (`ContentResolver`, `Uri`) dentro de código `commonMain`, lo que rompe la compatibilidad KMP.
+- `RegistrarUScreen.kt` tenía imports rotos (`scaffoldEstilo` de otro proyecto), usaba `LocalContext`/`contentResolver` (Android-only) y no coincidía con la firma real del ViewModel.
+- La pantalla no mostraba campo de email aunque enviaba un email; además pedía contraseña, que no forma parte de la clase `Usuario`.
+
+### Cambios realizados
+
+#### 1) ViewModel de registro ajustado a `Usuario`
+- Archivo modificado: `shared/src/commonMain/kotlin/com/example/todoslosdioses/ui/screens/registro/RegistrarUViewModel.kt`.
+- Se reescribió el ViewModel para trabajar con el modelo `Usuario` (campos: `uid`, `nombre`, `email`, `rol`, `fotoUrl`, `fotoPublicId`).
+- Estado expuesto con `StateFlow` y backing `MutableStateFlow` privado (sin `UiState` data class), siguiendo el patrón del proyecto.
+- Campos de formulario expuestos: `nombre`, `email`, `rol` (por defecto `Rol.HUMANO`), `fotoUrl`, `fotoPublicId`.
+- Estados de UI expuestos: `nombreError`, `emailError`, `isSaving`, `mensaje`, `registrado`.
+- Acciones públicas: `onNombreChange`, `onEmailChange`, `onRolChange`, `onFotoUrlChange`, `onFotoPublicIdChange`, `clearMensaje`, `registrar()`.
+- Validación en ViewModel: nombre obligatorio, email obligatorio y con formato básico válido, prevención de doble envío con `isSaving`.
+- Lógica de registro:
+  - comprueba si ya existe un usuario con el mismo email (`getUserByEmail`);
+  - si no existe, crea un `Usuario` en Firestore mediante repositorio;
+  - actualiza mensaje de éxito/error y estado `registrado`.
+- Manejo de errores mapeado a mensajes comprensibles (permisos, red, configuración, error genérico).
+- Se eliminó la dependencia Android (`ContentResolver`/`Uri`) y las referencias a clases inexistentes de otros proyectos.
+
+#### 2) Repositorio de usuarios (integración mínima necesaria para MVVM)
+- Archivo creado: `shared/src/commonMain/kotlin/com/example/todoslosdioses/data/UserRepository.kt`.
+  - Contrato mínimo: `createUser(usuario: Usuario): Result<Usuario>` y `getUserByEmail(email: String): Result<Usuario?>`.
+- Archivo creado: `shared/src/commonMain/kotlin/com/example/todoslosdioses/data/FirestoreUserRepository.kt`.
+  - Implementación Firestore en colección `usuarios`.
+  - Crea documentos usando un DTO serializable (`UsuarioDocument`) con los campos de `Usuario` (sin guardar `uid` duplicado dentro del documento; el `uid` se toma del ID del documento).
+  - Convierte documentos a `Usuario` con lectura explícita y validación de campos/tipos (`rol` validado contra `Rol.valueOf`).
+  - Devuelve `Result` y relanza `CancellationException`.
+
+#### 3) Pantalla de registro adaptada al nuevo ViewModel (compatibilidad commonMain)
+- Archivo modificado: `shared/src/commonMain/kotlin/com/example/todoslosdioses/ui/screens/registro/RegistrarUScreen.kt`.
+- Se eliminaron imports rotos y dependencias Android-only (`LocalContext`, `ContentResolver`, `scaffoldEstilo` externo, utilidades Java de fecha no usadas).
+- La pantalla ahora usa estado del `RegistroViewModel` (`collectAsState`) y callbacks del ViewModel.
+- Campos visibles ajustados a `Usuario`: nombre, email y selección de rol (`HUMANO` / `DIOS`).
+- Se mantiene callback de navegación `onIniciarSesionClick`.
+- UI con estados de guardado y mensaje de error/éxito; sin lógica de red ni acceso a Firestore.
+
+#### 4) Navegación mínima
+- Archivo modificado: `shared/src/commonMain/kotlin/com/example/todoslosdioses/ui/navigation/AppNavHost.kt`.
+- Se registró la ruta/composable de `registro` con `RegistroScreen`.
+- Se normalizó el nombre de destino a `REGISTRO` (constante) para evitar literales repetidos.
+
+### Decisiones técnicas
+- Se respetó la arquitectura existente: `UI -> ViewModel -> Repository -> Firestore`.
+- No se modificó el modelo `Usuario.kt` ni otros modelos/DTOs existentes.
+- Se evitó añadir dependencias nuevas.
+- Se eliminó el uso de `pass`/`fecha_nac` en la nueva lógica de registro porque no pertenecen a la clase `Usuario` actual.
+- Se dejó la carga de foto como campos de datos (`fotoUrl`/`fotoPublicId`) en el modelo/VM, pero sin flujo de selección/subida Android-only en `commonMain` (el ViewModel previo lo hacía de forma incompatible con KMP).
+
+### Verificaciones realizadas
+- Compilación ejecutada: `.\gradlew.bat :shared:compileKotlinJvm` (desde la raíz del proyecto).
+- Resultado: **BUILD SUCCESSFUL**.
+
+### Verificaciones pendientes / no ejecutadas
+- No se ejecutó compilación Android/Desktop completa en esta pasada (solo `shared:compileKotlinJvm`).
+- No se ejecutó la app en emulador/dispositivo ni en Desktop.
+- No se probó registro real contra Firestore.
+- `App.kt` sigue mostrando `MoviesScreen()` (no se cambió para no alterar el flujo actual); `AppNavHost` quedó preparado con la pantalla de registro.
