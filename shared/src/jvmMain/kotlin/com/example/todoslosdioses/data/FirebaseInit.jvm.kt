@@ -5,8 +5,29 @@ import com.google.firebase.FirebasePlatform
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.FirebaseOptions
 import dev.gitlive.firebase.initialize
+import java.io.File
+import java.util.Properties
 
 private var initialized = false
+
+private fun loadFirebaseProps(): Properties {
+    val props = Properties()
+    var dir: File? = File("").absoluteFile
+    while (dir != null) {
+        val f = File(dir, "firebase.properties")
+        if (f.exists()) {
+            f.inputStream().use { props.load(it) }
+            break
+        }
+        dir = dir.parentFile
+    }
+    return props
+}
+
+private fun Properties.require(key: String, envName: String): String =
+    getProperty(key)?.takeIf { it.isNotBlank() }
+        ?: System.getenv(envName)?.takeIf { it.isNotBlank() }
+        ?: error("Falta '$key' en firebase.properties o la variable de entorno $envName")
 
 actual fun initFirebase() {
     if (initialized) return
@@ -29,16 +50,13 @@ actual fun initFirebase() {
         }
     })
 
-    val props = java.util.Properties().apply {
-        val f = java.io.File("firebase.properties")
-        if (f.exists()) f.inputStream().use { load(it) }
-    }
+    val props = loadFirebaseProps()
 
     val options = FirebaseOptions(
-        applicationId = props.getProperty("applicationId") ?: System.getenv("FIREBASE_APP_ID"),
-        apiKey = props.getProperty("apiKey") ?: System.getenv("FIREBASE_API_KEY"),
-        projectId = props.getProperty("projectId") ?: System.getenv("FIREBASE_PROJECT_ID"),
-        storageBucket = props.getProperty("storageBucket") ?: System.getenv("FIREBASE_STORAGE_BUCKET")
+        applicationId = props.require("applicationId", "FIREBASE_APP_ID"),
+        apiKey = props.require("apiKey", "FIREBASE_API_KEY"),
+        projectId = props.require("projectId", "FIREBASE_PROJECT_ID"),
+        storageBucket = props.require("storageBucket", "FIREBASE_STORAGE_BUCKET")
     )
 
     Firebase.initialize(Application(), options)
