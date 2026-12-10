@@ -17,4 +17,7 @@ captures
 !*.xcworkspace/contents.xcworkspacedata
 **/xcshareddata/WorkspaceSettings.xcsettings
 node_modules/
+firebase.properties
+.env
 google-services.json
+GoogleService-Info.plist

@@ -29,11 +29,16 @@ actual fun initFirebase() {
         }
     })
 
+    val props = java.util.Properties().apply {
+        val f = java.io.File("firebase.properties")
+        if (f.exists()) f.inputStream().use { load(it) }
+    }
+
     val options = FirebaseOptions(
-        applicationId = "1:69292862889:android:0893e4da05aab512ec68b8",
-        apiKey = "AIzaSyCvYEDUdNSMMUPo9Hysjvbae5dUoTBOj20",
-        projectId = "aaaahh-7a45d",
-        storageBucket = "aaaahh-7a45d.firebasestorage.app"
+        applicationId = props.getProperty("applicationId") ?: System.getenv("FIREBASE_APP_ID"),
+        apiKey = props.getProperty("apiKey") ?: System.getenv("FIREBASE_API_KEY"),
+        projectId = props.getProperty("projectId") ?: System.getenv("FIREBASE_PROJECT_ID"),
+        storageBucket = props.getProperty("storageBucket") ?: System.getenv("FIREBASE_STORAGE_BUCKET")
     )
 
     Firebase.initialize(Application(), options)
