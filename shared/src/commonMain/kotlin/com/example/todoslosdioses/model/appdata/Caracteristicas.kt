@@ -21,4 +21,16 @@ data class Caracteristicas(
             Atributo.AUDACIA -> audacia
         }
     }
+
+    companion object {
+        fun aleatorias(): Caracteristicas {
+            return Caracteristicas(
+                sabiduria = (1..5).random(),
+                nobleza = (1..5).random(),
+                virtud = (1..5).random(),
+                maldad = (1..5).random(),
+                audacia = (1..5).random()
+            )
+        }
+    }
 }
