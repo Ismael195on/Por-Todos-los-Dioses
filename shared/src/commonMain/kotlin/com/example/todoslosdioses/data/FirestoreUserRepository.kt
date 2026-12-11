@@ -8,7 +8,7 @@ import dev.gitlive.firebase.firestore.DocumentSnapshot
 import dev.gitlive.firebase.firestore.firestore
 import kotlinx.serialization.Serializable
 
-private const val USERS_COLLECTION = "usuarios"
+private const val USERS_COLLECTION = Collections.USUARIOS
 
 @Serializable
 private data class UsuarioDocument(
