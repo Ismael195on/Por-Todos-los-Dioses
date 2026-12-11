@@ -1,6 +1,7 @@
 package com.example.todoslosdioses.data
 
 import android.app.Application
+import com.example.todoslosdioses.registrarLog
 import com.google.firebase.FirebasePlatform
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.FirebaseOptions
@@ -40,7 +41,7 @@ actual fun initFirebase() {
         }
 
         override fun log(msg: String) {
-            println("[Firebase] $msg")
+            registrarLog("Firebase", msg)
         }
 
         override fun retrieve(key: String): String? = storage[key]

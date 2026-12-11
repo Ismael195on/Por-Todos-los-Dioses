@@ -1,4 +1,4 @@
-﻿package com.example.todoslosdioses.ui.screens.registro
+package com.example.todoslosdioses.ui.screens.registro
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
@@ -22,6 +23,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.todoslosdioses.model.Rol
@@ -30,16 +33,17 @@ import com.example.todoslosdioses.model.Rol
 fun RegistroScreen(
     onIniciarSesionClick: () -> Unit = {},
     modifier: Modifier = Modifier,
-    viewModel: RegistroViewModel = viewModel()
+    registroViewModel: RegistroViewModel = viewModel { RegistroViewModel() }
 ) {
-    val nombre by viewModel.nombre.collectAsState()
-    val email by viewModel.email.collectAsState()
-    val rol by viewModel.rol.collectAsState()
-    val nombreError by viewModel.nombreError.collectAsState()
-    val emailError by viewModel.emailError.collectAsState()
-    val isSaving by viewModel.isSaving.collectAsState()
-    val mensaje by viewModel.mensaje.collectAsState()
-    val registrado by viewModel.registrado.collectAsState()
+    val nombre by registroViewModel.nombre.collectAsState()
+    val email by registroViewModel.email.collectAsState()
+    val pass by registroViewModel.pass.collectAsState()
+    val nombreError by registroViewModel.nombreError.collectAsState()
+    val emailError by registroViewModel.emailError.collectAsState()
+    val passError by registroViewModel.passError.collectAsState()
+    val isSaving by registroViewModel.isSaving.collectAsState()
+    val mensaje by registroViewModel.mensaje.collectAsState()
+    val registrado by registroViewModel.registrado.collectAsState()
 
     Column(
         modifier = modifier
@@ -58,8 +62,8 @@ fun RegistroScreen(
 
         OutlinedTextField(
             value = nombre,
-            onValueChange = viewModel::onNombreChange,
-            label = { Text("Nombre") },
+            onValueChange = registroViewModel::onNombreChange,
+            label = { Text("Nombre de usuario") },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
             isError = nombreError != null,
@@ -74,7 +78,7 @@ fun RegistroScreen(
 
         OutlinedTextField(
             value = email,
-            onValueChange = viewModel::onEmailChange,
+            onValueChange = registroViewModel::onEmailChange,
             label = { Text("Email") },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
@@ -86,38 +90,35 @@ fun RegistroScreen(
             }
         )
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(8.dp))
 
-        Text(
-            text = "Rol",
-            style = MaterialTheme.typography.titleSmall,
-            modifier = Modifier.align(Alignment.Start)
-        )
-
-        Row(
+        OutlinedTextField(
+            value = pass,
+            onValueChange = registroViewModel::onPassChange,
+            label = { Text("Contraseña") },
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            FilterChip(
-                selected = rol == Rol.HUMANO,
-                onClick = { viewModel.onRolChange(Rol.HUMANO) },
-                label = { Text("Humano") }
-            )
-            FilterChip(
-                selected = rol == Rol.DIOS,
-                onClick = { viewModel.onRolChange(Rol.DIOS) },
-                label = { Text("Dios") }
-            )
-        }
+            singleLine = true,
+            isError = passError != null,
+            supportingText = {
+                if (passError != null) {
+                    Text(passError ?: "")
+                }
+            }
+        )
 
         Spacer(modifier = Modifier.height(16.dp))
 
         Button(
-            onClick = viewModel::registrar,
+            onClick = registroViewModel::registrar,
             modifier = Modifier.fillMaxWidth(),
             enabled = !isSaving
         ) {
-            Text(if (isSaving) "Registrando..." else "Registrarse")
+            Text(
+                //Cambiar el texto del boton, si esta intentando guardar un usuario
+                //el texto cambia a Registrando...
+                if (isSaving) {"Registrando..."}
+                else {"Registrarse"}
+            )
         }
 
         if (mensaje != null) {

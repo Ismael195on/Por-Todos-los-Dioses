@@ -1,7 +1,8 @@
-﻿package com.example.todoslosdioses.data
+package com.example.todoslosdioses.data
 
 import com.example.todoslosdioses.model.appdata.Usuario
 import com.example.todoslosdioses.model.Rol
+import com.example.todoslosdioses.registrarLog
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.firestore.DocumentSnapshot
 import dev.gitlive.firebase.firestore.firestore
@@ -44,6 +45,7 @@ class FirestoreUserRepository : UserRepository {
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Throwable) {
+            registrarLog("FirestoreUserRepo", "Error en createUser: ${e.message}")
             Result.failure(e)
         }
     }
@@ -58,6 +60,7 @@ class FirestoreUserRepository : UserRepository {
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Throwable) {
+            registrarLog("FirestoreUserRepo", "Error en getUserByEmail: ${e.message}")
             Result.failure(e)
         }
     }
