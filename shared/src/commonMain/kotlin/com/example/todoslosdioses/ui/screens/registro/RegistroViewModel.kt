@@ -18,6 +18,9 @@ class RegistroViewModel() : ViewModel() {
 
         //Mínimo de caracteres de la contraseña
         private const val MIN_PASSWORD_LENGTH = 6
+
+        //TAG DEL VIEWMODEL
+        private const val TAG = "TodosLosDioses-Registro"
     }
 
     private val repository: UserRepository = FirestoreUserRepository()
@@ -99,7 +102,7 @@ class RegistroViewModel() : ViewModel() {
         val fotoUrl = _fotoUrl.value.trim()
         val fotoPublicId = _fotoPublicId.value.trim()
 
-        registrarLog("ISMAEL", "REGISTRAR: iniciando registro con email = '$email'")
+        registrarLog(TAG, "REGISTRAR: iniciando registro con email = '$email'")
 
         var valid = true
 
@@ -126,7 +129,7 @@ class RegistroViewModel() : ViewModel() {
 
         if (!valid) {
             registrarLog(
-                "ISMAEL",
+                TAG,
                 "REGISTRAR: validación fallida (nombre='${_nombreError.value}', email='${_emailError.value}', pass='${_passError.value}')"
             )
             return
@@ -141,14 +144,14 @@ class RegistroViewModel() : ViewModel() {
             val usuarioExistente = existente.getOrNull()
             if (existente.isFailure) {
                 val error = existente.exceptionOrNull()
-                registrarLog("ISMAEL", "REGISTRAR: error comprobando email '$email': ${error?.message}")
+                registrarLog(TAG, "REGISTRAR: error comprobando email '$email': ${error?.message}")
                 _mensaje.value = mapError(error)
                 _isSaving.value = false
                 return@launch
             }
 
             if (usuarioExistente != null) {
-                registrarLog("ISMAEL", "REGISTRAR: ya existe un usuario con email '$email'")
+                registrarLog(TAG, "REGISTRAR: ya existe un usuario con email '$email'")
                 _emailError.value = "Ya existe una cuenta con ese email"
                 _isSaving.value = false
                 return@launch
@@ -167,7 +170,7 @@ class RegistroViewModel() : ViewModel() {
             //Funcion para saber si se ha registrado el usuario
             result.fold(
                 onSuccess = { creado ->
-                    registrarLog("ISMAEL", "REGISTRAR: usuario creado: $creado")
+                    registrarLog(TAG, "REGISTRAR: usuario creado: $creado")
                     _nombre.value = ""
                     _email.value = ""
                     _pass.value = ""
@@ -178,7 +181,7 @@ class RegistroViewModel() : ViewModel() {
                     _mensaje.value = "Cuenta creada correctamente"
                 },
                 onFailure = { throwable ->
-                    registrarLog("ISMAEL", "REGISTRAR: error al crear usuario: ${throwable.message}")
+                    registrarLog(TAG, "REGISTRAR: error al crear usuario: ${throwable.message}")
                     _mensaje.value = mapError(throwable)
                 }
             )
