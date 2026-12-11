@@ -1,0 +1,220 @@
+package com.example.todoslosdioses.ui.screens.registro
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.todoslosdioses.data.FirestoreUserRepository
+import com.example.todoslosdioses.data.UserRepository
+import com.example.todoslosdioses.model.Rol
+import com.example.todoslosdioses.model.appdata.Usuario
+import com.example.todoslosdioses.registrarLog
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+
+class RegistroViewModel() : ViewModel() {
+
+    companion object {
+
+        //Mínimo de caracteres de la contraseña
+        private const val MIN_PASSWORD_LENGTH = 6
+
+        //TAG DEL VIEWMODEL
+        private const val TAG = "TodosLosDioses-Registro"
+    }
+
+    private val repository: UserRepository = FirestoreUserRepository()
+    private val _nombre = MutableStateFlow("")
+    val nombre: StateFlow<String> = _nombre.asStateFlow()
+
+    private val _email = MutableStateFlow("")
+    val email: StateFlow<String> = _email.asStateFlow()
+
+    private val _pass = MutableStateFlow("")
+    val pass: StateFlow<String> = _pass.asStateFlow()
+
+    //Rol siempre se va a quedar como Humano, no te da la opcion en la screen para escoger
+
+    private val _rol = MutableStateFlow(Rol.HUMANO)
+    val rol: StateFlow<Rol> = _rol.asStateFlow()
+
+    private val _fotoUrl = MutableStateFlow("")
+    val fotoUrl: StateFlow<String> = _fotoUrl.asStateFlow()
+
+    private val _fotoPublicId = MutableStateFlow("")
+    val fotoPublicId: StateFlow<String> = _fotoPublicId.asStateFlow()
+
+    private val _nombreError = MutableStateFlow<String?>(null)
+    val nombreError: StateFlow<String?> = _nombreError.asStateFlow()
+
+    private val _emailError = MutableStateFlow<String?>(null)
+    val emailError: StateFlow<String?> = _emailError.asStateFlow()
+
+    private val _passError = MutableStateFlow<String?>(null)
+    val passError: StateFlow<String?> = _passError.asStateFlow()
+
+    private val _isSaving = MutableStateFlow(false)
+    val isSaving: StateFlow<Boolean> = _isSaving.asStateFlow()
+
+    private val _mensaje = MutableStateFlow<String?>(null)
+    val mensaje: StateFlow<String?> = _mensaje.asStateFlow()
+
+    private val _registrado = MutableStateFlow(false)
+    val registrado: StateFlow<Boolean> = _registrado.asStateFlow()
+
+    fun onNombreChange(value: String) {
+        _nombre.value = value
+        _nombreError.value = null
+    }
+
+    fun onEmailChange(value: String) {
+        _email.value = value
+        _emailError.value = null
+    }
+
+    fun onPassChange(value: String) {
+        _pass.value = value
+        _passError.value = null
+    }
+
+    fun onRolChange(value: Rol) {
+        _rol.value = value
+    }
+
+    fun onFotoUrlChange(value: String) {
+        _fotoUrl.value = value
+    }
+
+    fun onFotoPublicIdChange(value: String) {
+        _fotoPublicId.value = value
+    }
+
+    fun clearMensaje() {
+        _mensaje.value = null
+    }
+
+    fun registrar() {
+        if (_isSaving.value) return
+
+        val nombre = _nombre.value.trim()
+        val email = _email.value.trim()
+        val pass = _pass.value.trim()
+        val fotoUrl = _fotoUrl.value.trim()
+        val fotoPublicId = _fotoPublicId.value.trim()
+
+        registrarLog(TAG, "REGISTRAR: iniciando registro con email = '$email'")
+
+        var valid = true
+
+        if (nombre.isEmpty()) {
+            _nombreError.value = "El nombre es obligatorio"
+            valid = false
+        }
+
+        if (email.isEmpty()) {
+            _emailError.value = "El email es obligatorio"
+            valid = false
+        } else if (!isValidEmail(email)) {
+            _emailError.value = "El email no tiene un formato válido"
+            valid = false
+        }
+
+        if (pass.isEmpty()) {
+            _passError.value = "La contraseña es obligatoria"
+            valid = false
+        } else if (pass.length < MIN_PASSWORD_LENGTH) {
+            _passError.value = "La contraseña debe tener al menos $MIN_PASSWORD_LENGTH caracteres"
+            valid = false
+        }
+
+        if (!valid) {
+            registrarLog(
+                TAG,
+                "REGISTRAR: validación fallida (nombre='${_nombreError.value}', email='${_emailError.value}', pass='${_passError.value}')"
+            )
+            return
+        }
+
+        viewModelScope.launch {
+            _isSaving.value = true
+            _mensaje.value = null
+            _registrado.value = false
+
+            val existente = repository.getUserByEmail(email)
+            val usuarioExistente = existente.getOrNull()
+            if (existente.isFailure) {
+                val error = existente.exceptionOrNull()
+                registrarLog(TAG, "REGISTRAR: error comprobando email '$email': ${error?.message}")
+                _mensaje.value = mapError(error)
+                _isSaving.value = false
+                return@launch
+            }
+
+            if (usuarioExistente != null) {
+                registrarLog(TAG, "REGISTRAR: ya existe un usuario con email '$email'")
+                _emailError.value = "Ya existe una cuenta con ese email"
+                _isSaving.value = false
+                return@launch
+            }
+
+            val result = repository.createUser(
+                Usuario(
+                    nombre = nombre,
+                    email = email,
+                    rol = _rol.value,
+                    fotoUrl = fotoUrl,
+                    fotoPublicId = fotoPublicId
+                )
+            )
+
+            //Funcion para saber si se ha registrado el usuario
+            result.fold(
+                onSuccess = { creado ->
+                    registrarLog(TAG, "REGISTRAR: usuario creado: $creado")
+                    _nombre.value = ""
+                    _email.value = ""
+                    _pass.value = ""
+                    _rol.value = Rol.HUMANO
+                    _fotoUrl.value = ""
+                    _fotoPublicId.value = ""
+                    _registrado.value = true
+                    _mensaje.value = "Cuenta creada correctamente"
+                },
+                onFailure = { throwable ->
+                    registrarLog(TAG, "REGISTRAR: error al crear usuario: ${throwable.message}")
+                    _mensaje.value = mapError(throwable)
+                }
+            )
+
+            _isSaving.value = false
+        }
+    }
+
+    //comprobar si el gmail es correcto
+    //si no contiene un @gmail o algo parecido no te deja registrarte
+    private fun isValidEmail(email: String): Boolean {
+        val emailRegex = "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$".toRegex()
+        return emailRegex.matches(email)
+    }
+
+
+    //Saber cual error ocurre
+    // y sacar el error por pantalla
+    private fun mapError(throwable: Throwable?): String {
+        val message = throwable?.message.orEmpty()
+        return when {
+            message.contains("PERMISSION_DENIED", ignoreCase = true) ->
+                "Permiso denegado. Revisa las reglas de Firestore."
+            message.contains("UNAVAILABLE", ignoreCase = true) ||
+                message.contains("NETWORK", ignoreCase = true) ||
+                message.contains("Unable to resolve host", ignoreCase = true) ->
+                "Error de conexión. Comprueba tu red e inténtalo de nuevo."
+            message.contains("FAILED_PRECONDITION", ignoreCase = true) ->
+                "Firestore no está configurado correctamente."
+            message.isNotBlank() -> "Error: $message"
+            else -> "Ha ocurrido un error inesperado."
+        }
+    }
+
+
+}

@@ -5,3 +5,7 @@ class JVMPlatform: Platform {
 }
 
 actual fun getPlatform(): Platform = JVMPlatform()
+
+actual fun registrarLog(tag: String, mensaje: String) {
+    println("[$tag] $mensaje")
+}
