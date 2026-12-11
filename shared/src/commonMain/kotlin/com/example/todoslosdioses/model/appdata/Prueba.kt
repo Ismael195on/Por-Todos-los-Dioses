@@ -1,6 +1,5 @@
 package com.example.todoslosdioses.model.appdata
 
-import androidx.compose.ui.platform.PlatformContext
 import com.example.todoslosdioses.model.Atributo
 import com.example.todoslosdioses.model.TipoPrueba
 import kotlinx.serialization.Serializable
