@@ -126,6 +126,9 @@ Implementar la funcionalidad descrita en `AGENTS.md`: app Kotlin Multiplatform (
 
 ## 2 - Ismael
 
+# ACLARACION DE LOS CAMBIOS
+La IA hizo el viewmodel y las conexiones a firebase, pero las eliminé pq cogia info que no debia y se pasó de largo, lo único que dejé fue la creacion de la Screen
+
 ### Objetivo
 Revisar la pantalla de registro existente y ajustar/rehacer el ViewModel de registro para que esté alineado con la clase `Usuario` del proyecto (`model/appdata/Usuario.kt`), manteniendo la arquitectura MVVM del proyecto (Screen -> ViewModel -> Repository -> Firestore).
 
