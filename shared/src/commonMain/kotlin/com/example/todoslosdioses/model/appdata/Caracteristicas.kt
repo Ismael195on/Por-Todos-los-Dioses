@@ -11,17 +11,6 @@ data class Caracteristicas(
     val maldad: Int = 0,
     val audacia: Int = 0
 ) {
-
-    fun getValorAtributo(atributo: Atributo): Int {
-        return when (atributo) {
-            Atributo.SABIDURIA -> sabiduria
-            Atributo.NOBLEZA -> nobleza
-            Atributo.VIRTUD -> virtud
-            Atributo.MALDAD -> maldad
-            Atributo.AUDACIA -> audacia
-        }
-    }
-
     companion object {
         fun aleatorias(): Caracteristicas {
             return Caracteristicas(
@@ -31,6 +20,15 @@ data class Caracteristicas(
                 maldad = (1..5).random(),
                 audacia = (1..5).random()
             )
+        }
+    }
+    fun getValorAtributo(atributo: Atributo): Int {
+        return when (atributo) {
+            Atributo.SABIDURIA -> sabiduria
+            Atributo.NOBLEZA -> nobleza
+            Atributo.VIRTUD -> virtud
+            Atributo.MALDAD -> maldad
+            Atributo.AUDACIA -> audacia
         }
     }
 }
