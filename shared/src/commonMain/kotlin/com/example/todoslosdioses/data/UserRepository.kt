@@ -5,8 +5,8 @@ import com.example.todoslosdioses.model.appdata.Usuario
 interface UserRepository {
 
     //Crear usuario
-    suspend fun createUser(usuario: Usuario): Result<Usuario>
+    suspend fun createUser(usuario: Usuario): Usuario
 
     //Obtener usuario por gmail
-    suspend fun getUserByEmail(email: String): Result<Usuario?>
+    suspend fun getUserByEmail(email: String): Usuario?
 }
