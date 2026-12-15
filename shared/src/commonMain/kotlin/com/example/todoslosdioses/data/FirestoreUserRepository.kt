@@ -1,6 +1,6 @@
 package com.example.todoslosdioses.data
 
-import com.example.todoslosdioses.model.appdata.Usuario
+import com.example.todoslosdioses.model.appdata.User
 import com.example.todoslosdioses.model.Rol
 import com.example.todoslosdioses.registrarLog
 import dev.gitlive.firebase.Firebase
@@ -23,18 +23,18 @@ class FirestoreUserRepository : UserRepository {
 
     private val collection = Firebase.firestore.collection(USERS_COLLECTION)
 
-    override suspend fun createUser(usuario: Usuario): Result<Usuario> {
+    override suspend fun createUser(user: User): Result<User> {
         return try {
             val document = UsuarioDocument(
-                nombre = usuario.nombre.trim(),
-                email = usuario.email.trim(),
-                rol = usuario.rol.name,
-                fotoUrl = usuario.fotoUrl.trim(),
-                fotoPublicId = usuario.fotoPublicId.trim()
+                nombre = user.nombre.trim(),
+                email = user.email.trim(),
+                rol = user.rol.name,
+                fotoUrl = user.fotoUrl.trim(),
+                fotoPublicId = user.fotoPublicId.trim()
             )
             val ref = collection.add(document)
             Result.success(
-                usuario.copy(
+                user.copy(
                     uid = ref.id,
                     nombre = document.nombre,
                     email = document.email,
@@ -50,7 +50,7 @@ class FirestoreUserRepository : UserRepository {
         }
     }
 
-    override suspend fun getUserByEmail(email: String): Result<Usuario?> {
+    override suspend fun getUserByEmail(email: String): Result<User?> {
         return try {
             val snapshot = collection
                 .where { "email" equalTo email.trim() }
@@ -66,7 +66,7 @@ class FirestoreUserRepository : UserRepository {
     }
 }
 
-private fun DocumentSnapshot.toUsuario(): Usuario {
+private fun DocumentSnapshot.toUsuario(): User {
     val nombre = readStringField("nombre")
     val email = readStringField("email")
     val rolValue = readStringField("rol")
@@ -77,7 +77,7 @@ private fun DocumentSnapshot.toUsuario(): Usuario {
         throw IllegalStateException("El campo 'rol' no es válido en el documento '$id'")
     }
 
-    return Usuario(
+    return User(
         uid = id,
         nombre = nombre,
         email = email,

@@ -5,7 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.todoslosdioses.data.FirestoreUserRepository
 import com.example.todoslosdioses.data.UserRepository
 import com.example.todoslosdioses.model.Rol
-import com.example.todoslosdioses.model.appdata.Usuario
+import com.example.todoslosdioses.model.appdata.User
 import com.example.todoslosdioses.registrarLog
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -158,7 +158,7 @@ class RegistroViewModel() : ViewModel() {
             }
 
             val result = repository.createUser(
-                Usuario(
+                User(
                     nombre = nombre,
                     email = email,
                     rol = _rol.value,
