@@ -1,6 +1,6 @@
 ﻿package com.example.todoslosdioses.data
 
-import com.example.todoslosdioses.model.appdata.User
+import com.example.todoslosdioses.model.appdata.user.User
 
 interface UserRepository {
 

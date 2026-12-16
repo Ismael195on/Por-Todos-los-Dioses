@@ -1,4 +1,4 @@
-package com.example.todoslosdioses.model.appdata.prueba.resultado
+package com.example.todoslosdioses.model.prueba.resultado
 
 import com.google.firebase.Timestamp
 

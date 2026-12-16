@@ -1,4 +1,4 @@
-package com.example.todoslosdioses.model.appdata
+package com.example.todoslosdioses.model.user
 
 import com.example.todoslosdioses.model.Atributo
 import kotlinx.serialization.Serializable
@@ -12,8 +12,8 @@ data class Caracteristicas(
     val audacia: Int = 0
 ) {
     companion object {
-        fun aleatorias(): Caracteristicas {
-            return Caracteristicas(
+        fun aleatorias(): com.example.todoslosdioses.model.user.Caracteristicas {
+            return _root_ide_package_.com.example.todoslosdioses.model.user.Caracteristicas(
                 sabiduria = (1..5).random(),
                 nobleza = (1..5).random(),
                 virtud = (1..5).random(),
@@ -22,13 +22,12 @@ data class Caracteristicas(
             )
         }
     }
-    fun getValorAtributo(atributo: Atributo): Int {
-        return when (atributo) {
-            Atributo.SABIDURIA -> sabiduria
-            Atributo.NOBLEZA -> nobleza
-            Atributo.VIRTUD -> virtud
-            Atributo.MALDAD -> maldad
-            Atributo.AUDACIA -> audacia
-        }
+
+    fun getValorAtributo(atributo: Atributo): Int = when (atributo) {
+        Atributo.SABIDURIA -> sabiduria
+        Atributo.NOBLEZA -> nobleza
+        Atributo.VIRTUD -> virtud
+        Atributo.MALDAD -> maldad
+        Atributo.AUDACIA -> audacia
     }
 }

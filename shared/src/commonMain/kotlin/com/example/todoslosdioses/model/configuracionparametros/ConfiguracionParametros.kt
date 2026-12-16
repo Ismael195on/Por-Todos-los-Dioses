@@ -1,4 +1,4 @@
-package com.example.todoslosdioses.model.appdata.configuracionparametros
+package com.example.todoslosdioses.model.configuracionparametros
 
 data class ConfiguracionParametros(
     val id: String = "parametros",

@@ -1,7 +1,7 @@
 package com.example.todoslosdioses.data
 
-import com.example.todoslosdioses.model.appdata.User
-import com.example.todoslosdioses.model.Rol
+import com.example.todoslosdioses.model.appdata.user.User
+import com.example.todoslosdioses.model.user.RolTipo
 import com.example.todoslosdioses.registrarLog
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.firestore.DocumentSnapshot
@@ -73,7 +73,7 @@ private fun DocumentSnapshot.toUsuario(): User {
     val fotoUrl = runCatching { readStringField("fotoUrl") }.getOrDefault("")
     val fotoPublicId = runCatching { readStringField("fotoPublicId") }.getOrDefault("")
 
-    val rol = runCatching { Rol.valueOf(rolValue) }.getOrElse {
+    val rol = runCatching { _root_ide_package_.com.example.todoslosdioses.model.user.RolTipo.valueOf(rolValue) }.getOrElse {
         throw IllegalStateException("El campo 'rol' no es válido en el documento '$id'")
     }
 
