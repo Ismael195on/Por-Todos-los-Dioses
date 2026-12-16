@@ -9,16 +9,16 @@ data class ConfiguracionDocument(
     val actualizadoPorDiosId: String = ""
 )
 
-fun com.example.todoslosdioses.model.configuracionparametros.ConfiguracionDocument.toDomain(): com.example.todoslosdioses.model.configuracionparametros.ConfiguracionParametros =
-    _root_ide_package_.com.example.todoslosdioses.model.configuracionparametros.ConfiguracionParametros(
+fun ConfiguracionDocument.toDomain(): ConfiguracionParametros =
+    ConfiguracionParametros(
         id = id,
         destinoMinimoEliseos = destinoMinimoEliseos,
         porcentajePalabrasDefecto = porcentajePalabrasDefecto,
         actualizadoPorDiosId = actualizadoPorDiosId
     )
 
-fun com.example.todoslosdioses.model.configuracionparametros.ConfiguracionParametros.toDocument(): com.example.todoslosdioses.model.configuracionparametros.ConfiguracionDocument =
-    _root_ide_package_.com.example.todoslosdioses.model.configuracionparametros.ConfiguracionDocument(
+fun ConfiguracionParametros.toDocument(): ConfiguracionDocument =
+    ConfiguracionDocument(
         id = id,
         destinoMinimoEliseos = destinoMinimoEliseos,
         porcentajePalabrasDefecto = porcentajePalabrasDefecto,
