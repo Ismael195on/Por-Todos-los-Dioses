@@ -13,8 +13,8 @@ data class ResultadoDocument(
     val fechaResolucion: Timestamp? = null
 )
 
-fun com.example.todoslosdioses.model.prueba.resultado.ResultadoDocument.toDomain(): com.example.todoslosdioses.model.prueba.resultado.Resultado =
-    _root_ide_package_.com.example.todoslosdioses.model.prueba.resultado.Resultado(
+fun ResultadoDocument.toDomain(): Resultado =
+    Resultado(
         humanoId = humanoId,
         superada = superada,
         deltaDestino = deltaDestino,
@@ -24,8 +24,8 @@ fun com.example.todoslosdioses.model.prueba.resultado.ResultadoDocument.toDomain
         fechaResolucion = fechaResolucion
     )
 
-fun com.example.todoslosdioses.model.prueba.resultado.Resultado.toDocument(): com.example.todoslosdioses.model.prueba.resultado.ResultadoDocument =
-    _root_ide_package_.com.example.todoslosdioses.model.prueba.resultado.ResultadoDocument(
+fun Resultado.toDocument(): ResultadoDocument =
+    ResultadoDocument(
         humanoId = humanoId,
         superada = superada,
         deltaDestino = deltaDestino,
