@@ -13,6 +13,6 @@ data class OraculoEleccion(
     override val atributo: Atributo = Atributo.SABIDURIA,
     val opcionCorrecta: String = ""
 ) : com.example.todoslosdioses.model.prueba.PruebaConAtributo() {
-    override val tipo: com.example.todoslosdioses.model.prueba.PruebaTipo = _root_ide_package_.com.example.todoslosdioses.model.prueba.PruebaTipo.ORACULO_ELECCION
+    override val tipo: PruebaTipo = PruebaTipo.ORACULO_ELECCION
 }
 
