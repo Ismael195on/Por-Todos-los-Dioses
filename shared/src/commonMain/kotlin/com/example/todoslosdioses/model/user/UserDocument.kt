@@ -9,7 +9,7 @@ import com.google.firebase.firestore.DocumentId
 data class UserDocument(
     @DocumentId val id: String = "",
     val name: String = "",
-    val rol: String = _root_ide_package_.com.example.todoslosdioses.model.user.RolTipo.HUMANO.firestoreValue,
+    val rol: String = RolTipo.HUMANO.firestoreValue,
     val diosProtectorId: String? = null,
     val destinoNeto: Double? = 0.0,
     val fechaMuerte: Timestamp? = null,
@@ -17,13 +17,13 @@ data class UserDocument(
     val verificado: Boolean = false,
     val fotoUrl: String = "",
     val fotoPublicId: String = "",
-    val caracteristicas: Map<String, Any> = emptyMap()
+    val caracteristicas: Map<String, Int> = emptyMap()
 )
 
 // Mappers
 
-fun com.example.todoslosdioses.model.user.UserDocument.toDomain(): com.example.todoslosdioses.model.user.UserBase {
-    val stats = _root_ide_package_.com.example.todoslosdioses.model.user.Caracteristicas(
+fun UserDocument.toDomain(): UserBase {
+    val stats = Caracteristicas(
         sabiduria = (caracteristicas[Atributo.SABIDURIA.firestoreValue] as? Number)?.toInt() ?: 0,
         nobleza = (caracteristicas[Atributo.NOBLEZA.firestoreValue] as? Number)?.toInt() ?: 0,
         virtud = (caracteristicas[Atributo.VIRTUD.firestoreValue] as? Number)?.toInt() ?: 0,
@@ -31,8 +31,8 @@ fun com.example.todoslosdioses.model.user.UserDocument.toDomain(): com.example.t
         audacia = (caracteristicas[Atributo.AUDACIA.firestoreValue] as? Number)?.toInt() ?: 0
     )
 
-    return when (_root_ide_package_.com.example.todoslosdioses.model.user.RolTipo.Companion.fromFirestore(rol)) {
-        _root_ide_package_.com.example.todoslosdioses.model.user.RolTipo.DIOS -> _root_ide_package_.com.example.todoslosdioses.model.user.characters.Dios(
+    return when (RolTipo.fromFirestore(rol)) {
+        RolTipo.DIOS -> Dios(
             id = id,
             name = name,
             verificado = verificado,
@@ -40,7 +40,7 @@ fun com.example.todoslosdioses.model.user.UserDocument.toDomain(): com.example.t
             fotoPublicId = fotoPublicId,
             caracteristicas = stats
         )
-        _root_ide_package_.com.example.todoslosdioses.model.user.RolTipo.HUMANO -> _root_ide_package_.com.example.todoslosdioses.model.user.characters.Humano(
+        RolTipo.HUMANO -> Humano(
             id = id,
             name = name,
             verificado = verificado,
@@ -55,20 +55,20 @@ fun com.example.todoslosdioses.model.user.UserDocument.toDomain(): com.example.t
     }
 }
 
-fun com.example.todoslosdioses.model.user.UserBase.toDocument(): com.example.todoslosdioses.model.user.UserDocument {
-    val statsMap = mapOf<String, Any>(
-        Atributo.SABIDURIA.firestoreValue to _root_ide_package_.com.example.todoslosdioses.model.user.UserBase.caracteristicas.sabiduria,
-        Atributo.NOBLEZA.firestoreValue to _root_ide_package_.com.example.todoslosdioses.model.user.UserBase.caracteristicas.nobleza,
-        Atributo.VIRTUD.firestoreValue to _root_ide_package_.com.example.todoslosdioses.model.user.UserBase.caracteristicas.virtud,
-        Atributo.MALDAD.firestoreValue to _root_ide_package_.com.example.todoslosdioses.model.user.UserBase.caracteristicas.maldad,
-        Atributo.AUDACIA.firestoreValue to _root_ide_package_.com.example.todoslosdioses.model.user.UserBase.caracteristicas.audacia
+fun UserBase.toDocument(): UserDocument {
+    val statsMap = mapOf<String, Int>(
+        Atributo.SABIDURIA.firestoreValue to caracteristicas.sabiduria,
+        Atributo.NOBLEZA.firestoreValue to caracteristicas.nobleza,
+        Atributo.VIRTUD.firestoreValue to caracteristicas.virtud,
+        Atributo.MALDAD.firestoreValue to caracteristicas.maldad,
+        Atributo.AUDACIA.firestoreValue to caracteristicas.audacia
     )
 
     return when (this) {
-        is com.example.todoslosdioses.model.user.characters.Dios -> _root_ide_package_.com.example.todoslosdioses.model.user.UserDocument(
+        is Dios -> UserDocument(
             id = id,
             name = name,
-            rol = _root_ide_package_.com.example.todoslosdioses.model.user.RolTipo.DIOS.firestoreValue,
+            rol = RolTipo.DIOS.firestoreValue,
             diosProtectorId = null,
             destinoNeto = null,
             fechaMuerte = null,
@@ -78,10 +78,10 @@ fun com.example.todoslosdioses.model.user.UserBase.toDocument(): com.example.tod
             fotoPublicId = fotoPublicId,
             caracteristicas = statsMap
         )
-        is com.example.todoslosdioses.model.user.characters.Humano -> _root_ide_package_.com.example.todoslosdioses.model.user.UserDocument(
+        is Humano -> UserDocument(
             id = id,
             name = name,
-            rol = _root_ide_package_.com.example.todoslosdioses.model.user.RolTipo.HUMANO.firestoreValue,
+            rol = RolTipo.HUMANO.firestoreValue,
             diosProtectorId = diosProtectorId,
             destinoNeto = destinoNeto,
             fechaMuerte = fechaMuerte,
@@ -91,13 +91,13 @@ fun com.example.todoslosdioses.model.user.UserBase.toDocument(): com.example.tod
             fotoPublicId = fotoPublicId,
             caracteristicas = statsMap
         )
-        else -> _root_ide_package_.com.example.todoslosdioses.model.user.UserDocument(
-            id = _root_ide_package_.com.example.todoslosdioses.model.user.UserBase.id,
-            name = _root_ide_package_.com.example.todoslosdioses.model.user.UserBase.name,
-            rol = _root_ide_package_.com.example.todoslosdioses.model.user.UserBase.rol.firestoreValue,
-            verificado = _root_ide_package_.com.example.todoslosdioses.model.user.UserBase.verificado,
-            fotoUrl = _root_ide_package_.com.example.todoslosdioses.model.user.UserBase.fotoUrl,
-            fotoPublicId = _root_ide_package_.com.example.todoslosdioses.model.user.UserBase.fotoPublicId,
+        else -> UserDocument(
+            id = id,
+            name = name,
+            rol = rol.firestoreValue,
+            verificado = verificado,
+            fotoUrl = fotoUrl,
+            fotoPublicId = fotoPublicId,
             caracteristicas = statsMap
         )
     }

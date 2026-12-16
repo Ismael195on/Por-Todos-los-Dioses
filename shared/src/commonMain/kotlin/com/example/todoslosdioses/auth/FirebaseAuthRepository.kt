@@ -1,5 +1,6 @@
 package com.example.todoslosdioses.auth
 
+import com.example.todoslosdioses.model.user.UserBase
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
@@ -40,6 +41,7 @@ class FirebaseAuthRepository(
                 contentType(ContentType.Application.Json)
                 setBody(AuthRequest(email = email, password = password))
             }
+
             if (response.status.isSuccess()) {
                 val body: AuthResponse = response.body()
                 AuthResult(
@@ -54,7 +56,7 @@ class FirebaseAuthRepository(
                 AuthResult(errorMessage = mapError(errorBody.error?.message))
             }
         } catch (e: Exception) {
-            AuthResult(errorMessage = "No se pudo conectar con Firebase. Revisa la conexión.")
+            AuthResult(errorMessage = "No se pudo conectar con Firebase. Revisa la conexión. \nError: ${e}.")
         }
     }
 

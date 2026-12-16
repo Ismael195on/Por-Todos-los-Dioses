@@ -1,43 +1,28 @@
 package com.example.todoslosdioses.data
 
-import com.example.todoslosdioses.model.appdata.user.User
+import com.example.todoslosdioses.model.user.UserBase
 import com.example.todoslosdioses.model.user.RolTipo
+import com.example.todoslosdioses.model.user.*
 import com.example.todoslosdioses.registrarLog
+import com.google.firebase.firestore.auth.User
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.firestore.DocumentSnapshot
 import dev.gitlive.firebase.firestore.firestore
-import kotlinx.serialization.Serializable
 
 private const val USERS_COLLECTION = Collections.USUARIOS
 
-@Serializable
-private data class UsuarioDocument(
-    val nombre: String,
-    val email: String,
-    val rol: String,
-    val fotoUrl: String = "",
-    val fotoPublicId: String = ""
-)
-
 class FirestoreUserRepository : UserRepository {
-
     private val collection = Firebase.firestore.collection(USERS_COLLECTION)
 
-    override suspend fun createUser(user: User): Result<User> {
+    @OptIn(ExperimentalStdlibApi::class)
+    override suspend fun createUser(user: UserBase): Result<UserDocument> {
         return try {
-            val document = UsuarioDocument(
-                nombre = user.nombre.trim(),
-                email = user.email.trim(),
-                rol = user.rol.name,
-                fotoUrl = user.fotoUrl.trim(),
-                fotoPublicId = user.fotoPublicId.trim()
-            )
+            val document = UserBase.toDocument(user)
             val ref = collection.add(document)
             Result.success(
                 user.copy(
                     uid = ref.id,
-                    nombre = document.nombre,
-                    email = document.email,
+                    nombre = document.name,
                     fotoUrl = document.fotoUrl,
                     fotoPublicId = document.fotoPublicId
                 )
@@ -49,24 +34,9 @@ class FirestoreUserRepository : UserRepository {
             Result.failure(e)
         }
     }
-
-    override suspend fun getUserByEmail(email: String): Result<User?> {
-        return try {
-            val snapshot = collection
-                .where { "email" equalTo email.trim() }
-                .get()
-            val user = snapshot.documents.firstOrNull()?.toUsuario()
-            Result.success(user)
-        } catch (e: kotlinx.coroutines.CancellationException) {
-            throw e
-        } catch (e: Throwable) {
-            registrarLog("FirestoreUserRepo", "Error en getUserByEmail: ${e.message}")
-            Result.failure(e)
-        }
-    }
 }
 
-private fun DocumentSnapshot.toUsuario(): User {
+private fun DocumentSnapshot.toUsuario(): UserBase {
     val nombre = readStringField("nombre")
     val email = readStringField("email")
     val rolValue = readStringField("rol")

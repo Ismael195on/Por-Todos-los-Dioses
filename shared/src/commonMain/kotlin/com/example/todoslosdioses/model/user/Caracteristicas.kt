@@ -12,8 +12,8 @@ data class Caracteristicas(
     val audacia: Int = 0
 ) {
     companion object {
-        fun aleatorias(): com.example.todoslosdioses.model.user.Caracteristicas {
-            return _root_ide_package_.com.example.todoslosdioses.model.user.Caracteristicas(
+        fun aleatorias(): Caracteristicas {
+            return Caracteristicas(
                 sabiduria = (1..5).random(),
                 nobleza = (1..5).random(),
                 virtud = (1..5).random(),
