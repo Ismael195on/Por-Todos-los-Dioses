@@ -43,7 +43,7 @@ private fun DocumentSnapshot.toUsuario(): UserBase {
     val fotoUrl = runCatching { readStringField("fotoUrl") }.getOrDefault("")
     val fotoPublicId = runCatching { readStringField("fotoPublicId") }.getOrDefault("")
 
-    val rol = runCatching { _root_ide_package_.com.example.todoslosdioses.model.user.RolTipo.valueOf(rolValue) }.getOrElse {
+    val rol = runCatching { RolTipo.valueOf(rolValue) }.getOrElse {
         throw IllegalStateException("El campo 'rol' no es válido en el documento '$id'")
     }
 
