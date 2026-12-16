@@ -5,7 +5,7 @@ enum class EstadoAsignacion(val firestoreValue: String) {
     RESUELTA("resuelta");
 
     companion object {
-        fun fromFirestore(value: String?): com.example.todoslosdioses.model.prueba.asignacion.EstadoAsignacion =
+        fun fromFirestore(value: String?): EstadoAsignacion =
             entries.find { it.firestoreValue.equals(value, ignoreCase = true) } ?: PENDIENTE
     }
 }
