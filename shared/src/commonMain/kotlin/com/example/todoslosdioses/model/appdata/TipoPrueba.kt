@@ -1,4 +1,4 @@
-package com.example.todoslosdioses.model
+package com.example.todoslosdioses.model.appdata
 
 enum class TipoPrueba {
     PUNTUAL,
