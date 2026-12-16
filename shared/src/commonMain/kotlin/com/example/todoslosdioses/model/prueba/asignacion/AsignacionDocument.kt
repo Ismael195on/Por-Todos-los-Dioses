@@ -5,25 +5,25 @@ import com.google.firebase.firestore.DocumentId
 
 data class AsignacionDocument(
     @DocumentId val humanoId: String = "",
-    val modoAsignacion: String = _root_ide_package_.com.example.todoslosdioses.model.prueba.asignacion.ModoAsignacion.PUNTUAL.firestoreValue,
-    val estado: String = _root_ide_package_.com.example.todoslosdioses.model.prueba.asignacion.EstadoAsignacion.PENDIENTE.firestoreValue,
+    val modoAsignacion: String = EstadoAsignacion.PUNTUAL.firestoreValue,
+    val estado: String = EstadoAsignacion.PENDIENTE.firestoreValue,
     val fechaAsignacion: Timestamp? = null
 )
 
-fun com.example.todoslosdioses.model.prueba.asignacion.AsignacionDocument.toDomain(): com.example.todoslosdioses.model.prueba.asignacion.Asignacion =
-    _root_ide_package_.com.example.todoslosdioses.model.prueba.asignacion.Asignacion(
+fun AsignacionDocument.toDomain(): Asignacion =
+    Asignacion(
         humanoId = humanoId,
-        modoAsignacion = _root_ide_package_.com.example.todoslosdioses.model.prueba.asignacion.ModoAsignacion.Companion.fromFirestore(
+        modoAsignacion = ModoAsignacion.Companion.fromFirestore(
             modoAsignacion
         ),
-        estado = _root_ide_package_.com.example.todoslosdioses.model.prueba.asignacion.EstadoAsignacion.Companion.fromFirestore(
+        estado = EstadoAsignacion.Companion.fromFirestore(
             estado
         ),
         fechaAsignacion = fechaAsignacion
     )
 
-fun com.example.todoslosdioses.model.prueba.asignacion.Asignacion.toDocument(): com.example.todoslosdioses.model.prueba.asignacion.AsignacionDocument =
-    _root_ide_package_.com.example.todoslosdioses.model.prueba.asignacion.AsignacionDocument(
+fun Asignacion.toDocument(): AsignacionDocument =
+    AsignacionDocument(
         humanoId = humanoId,
         modoAsignacion = modoAsignacion.firestoreValue,
         estado = estado.firestoreValue,
