@@ -13,5 +13,5 @@ data class OraculoValoracion(
     override val atributo: Atributo = Atributo.SABIDURIA,
     val valoracionObjetivo: Double = 0.0
 ) : com.example.todoslosdioses.model.prueba.PruebaConAtributo() {
-    override val tipo: com.example.todoslosdioses.model.prueba.PruebaTipo = _root_ide_package_.com.example.todoslosdioses.model.prueba.PruebaTipo.ORACULO_VALORACION
+    override val tipo: com.example.todoslosdioses.model.prueba.PruebaTipo = PruebaTipo.ORACULO_VALORACION
 }
