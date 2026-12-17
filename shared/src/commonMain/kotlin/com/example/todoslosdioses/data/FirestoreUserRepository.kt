@@ -41,25 +41,30 @@ class FirestoreUserRepository : UserRepository {
         }
     }
 
-    //Devuelve el humano con ese id
-    override suspend fun getHumano(id: String): Result<Humano> {
+    //Obtener un usuario por su id
+    override suspend fun getUser(id: String): Result<UserBase> {
         return try {
-            val doc = collection.document(id).get()
-            if (!doc.exists) {
-                return Result.failure(IllegalStateException("No existe el usuario '$id'"))
+            val documento = collection.document(id).get()
+            if (!documento.exists) {
+                return Result.failure(IllegalStateException("El usuario no tiene datos en Firestore"))
             }
-            //Igual que en getDioses: UserDocument y luego al dominio
-            val user = doc.data<UserDocument>().copy(id = doc.id).toDomain()
-            if (user is Humano) {
-                Result.success(user)
-            } else {
-                Result.failure(IllegalStateException("El usuario '$id' no es un humano"))
-            }
+            Result.success(documento.data<UserDocument>().copy(id = documento.id).toDomain())
+            //Mismas excepciones
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Throwable) {
-            registrarLog("FirestoreUserRepo", "Error en getHumano: ${e.message}")
+            registrarLog("FirestoreUserRepo", "Error en getUser: ${e.message}")
             Result.failure(e)
+        }
+    }
+
+    //Devuelve el humano con ese id (reutiliza getUser y comprueba que es humano)
+    override suspend fun getHumano(id: String): Result<Humano> {
+        val user = getUser(id).getOrElse { return Result.failure(it) }
+        return if (user is Humano) {
+            Result.success(user)
+        } else {
+            Result.failure(IllegalStateException("El usuario '$id' no es un humano"))
         }
     }
 
@@ -76,4 +81,3 @@ class FirestoreUserRepository : UserRepository {
         }
     }
 }
-

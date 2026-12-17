@@ -200,5 +200,3 @@ Revisar la pantalla de registro existente y ajustar/rehacer el ViewModel de regi
 ### Verificaciones pendientes / no ejecutadas
 - No se ejecutó compilación Android/Desktop completa en esta pasada (solo `shared:compileKotlinJvm`).
 - No se ejecutó la app en emulador/dispositivo ni en Desktop.
-- No se probó registro real contra Firestore.
-- `App.kt` sigue mostrando `MoviesScreen()` (no se cambió para no alterar el flujo actual); `AppNavHost` quedó preparado con la pantalla de registro.
