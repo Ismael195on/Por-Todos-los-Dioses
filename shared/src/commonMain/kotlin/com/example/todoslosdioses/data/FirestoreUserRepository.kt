@@ -80,4 +80,21 @@ class FirestoreUserRepository : UserRepository {
             Result.failure(e)
         }
     }
+
+    //Devuelve los humanos protegidos por el dios indicado
+    override suspend fun getHumanosProtegidos(diosId: String): Result<List<Humano>> {
+        return try {
+            val snapshot = collection.get()
+            val humanos = snapshot.documents
+                .map { doc -> doc.data<UserDocument>().copy(id = doc.id).toDomain() }
+                .filterIsInstance<Humano>()
+                .filter { it.diosProtectorId == diosId }
+            Result.success(humanos)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            registrarLog("FirestoreUserRepo", "Error en getHumanosProtegidos: ${e.message}")
+            Result.failure(e)
+        }
+    }
 }

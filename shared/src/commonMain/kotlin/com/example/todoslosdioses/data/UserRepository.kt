@@ -15,4 +15,6 @@ interface UserRepository {
     suspend fun getHumano(id: String): Result<Humano>
     //Cambiar el destino del humano
     suspend fun actualizarDestino(humanoId: String, destino: Double): Result<Unit>
+    //Recoger humanos protegidos por un dios
+    suspend fun getHumanosProtegidos(diosId: String): Result<List<Humano>>
 }
