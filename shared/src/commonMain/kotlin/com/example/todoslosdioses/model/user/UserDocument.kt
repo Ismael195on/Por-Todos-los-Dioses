@@ -1,20 +1,20 @@
-package com.example.todoslosdioses.model.appdata.firestoreDocuments
+package com.example.todoslosdioses.model.user
 
-import com.example.todoslosdioses.model.appdata.Caracteristicas
-import com.example.todoslosdioses.model.appdata.User
-import com.example.todoslosdioses.model.appdata.characters.Dios
-import com.example.todoslosdioses.model.appdata.characters.Humano
-import com.google.firebase.Timestamp
-import com.google.firebase.firestore.DocumentId
+import com.example.todoslosdioses.model.Atributo
+import com.example.todoslosdioses.model.user.characters.Dios
+import com.example.todoslosdioses.model.user.characters.Humano
+import dev.gitlive.firebase.firestore.Timestamp
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class UserDocument(
-    @DocumentId val id: String = "",
+    val id: String = "",
     val name: String = "",
-    val rol: String = "humano",
+    val rol: String = RolTipo.HUMANO.firestoreValue,
     val diosProtectorId: String? = null,
     val destinoNeto: Double? = 0.0,
     val fechaMuerte: Timestamp? = null,
-    val estaVivo: Boolean? = true,
+    var estaVivo: Boolean? = true,
     val verificado: Boolean = false,
     val fotoUrl: String = "",
     val fotoPublicId: String = "",
@@ -23,17 +23,17 @@ data class UserDocument(
 
 // Mappers
 
-fun UserDocument.toDomain(): User {
+fun UserDocument.toDomain(): UserBase {
     val stats = Caracteristicas(
-        sabiduria = caracteristicas["sabiduria"] ?: 0,
-        nobleza = caracteristicas["nobleza"] ?: 0,
-        virtud = caracteristicas["virtud"] ?: 0,
-        maldad = caracteristicas["maldad"] ?: 0,
-        audacia = caracteristicas["audacia"] ?: 0
+        sabiduria = (caracteristicas[Atributo.SABIDURIA.firestoreValue] as? Number)?.toInt() ?: 0,
+        nobleza = (caracteristicas[Atributo.NOBLEZA.firestoreValue] as? Number)?.toInt() ?: 0,
+        virtud = (caracteristicas[Atributo.VIRTUD.firestoreValue] as? Number)?.toInt() ?: 0,
+        maldad = (caracteristicas[Atributo.MALDAD.firestoreValue] as? Number)?.toInt() ?: 0,
+        audacia = (caracteristicas[Atributo.AUDACIA.firestoreValue] as? Number)?.toInt() ?: 0
     )
 
-    return when (rol) {
-        "dios" -> Dios(
+    return when (RolTipo.fromFirestore(rol)) {
+        RolTipo.DIOS -> Dios(
             id = id,
             name = name,
             verificado = verificado,
@@ -41,7 +41,7 @@ fun UserDocument.toDomain(): User {
             fotoPublicId = fotoPublicId,
             caracteristicas = stats
         )
-        else -> Humano(
+        RolTipo.HUMANO -> Humano(
             id = id,
             name = name,
             verificado = verificado,
@@ -56,20 +56,20 @@ fun UserDocument.toDomain(): User {
     }
 }
 
-fun User.toDocument(): UserDocument {
-    val statsMap = mapOf(
-        "sabiduria" to caracteristicas.sabiduria,
-        "nobleza" to caracteristicas.nobleza,
-        "virtud" to caracteristicas.virtud,
-        "maldad" to caracteristicas.maldad,
-        "audacia" to caracteristicas.audacia
+fun UserBase.toDocument(): UserDocument {
+    val statsMap = mapOf<String, Int>(
+        Atributo.SABIDURIA.firestoreValue to caracteristicas.sabiduria,
+        Atributo.NOBLEZA.firestoreValue to caracteristicas.nobleza,
+        Atributo.VIRTUD.firestoreValue to caracteristicas.virtud,
+        Atributo.MALDAD.firestoreValue to caracteristicas.maldad,
+        Atributo.AUDACIA.firestoreValue to caracteristicas.audacia
     )
 
     return when (this) {
         is Dios -> UserDocument(
             id = id,
             name = name,
-            rol = "dios",
+            rol = RolTipo.DIOS.firestoreValue,
             diosProtectorId = null,
             destinoNeto = null,
             fechaMuerte = null,
@@ -82,7 +82,7 @@ fun User.toDocument(): UserDocument {
         is Humano -> UserDocument(
             id = id,
             name = name,
-            rol = "humano",
+            rol = RolTipo.HUMANO.firestoreValue,
             diosProtectorId = diosProtectorId,
             destinoNeto = destinoNeto,
             fechaMuerte = fechaMuerte,
@@ -95,7 +95,7 @@ fun User.toDocument(): UserDocument {
         else -> UserDocument(
             id = id,
             name = name,
-            rol = rol,
+            rol = rol.firestoreValue,
             verificado = verificado,
             fotoUrl = fotoUrl,
             fotoPublicId = fotoPublicId,

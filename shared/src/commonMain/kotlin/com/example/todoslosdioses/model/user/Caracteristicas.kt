@@ -1,4 +1,4 @@
-package com.example.todoslosdioses.model.appdata
+package com.example.todoslosdioses.model.user
 
 import com.example.todoslosdioses.model.Atributo
 import kotlinx.serialization.Serializable
@@ -22,13 +22,12 @@ data class Caracteristicas(
             )
         }
     }
-    fun getValorAtributo(atributo: Atributo): Int {
-        return when (atributo) {
-            Atributo.SABIDURIA -> sabiduria
-            Atributo.NOBLEZA -> nobleza
-            Atributo.VIRTUD -> virtud
-            Atributo.MALDAD -> maldad
-            Atributo.AUDACIA -> audacia
-        }
+
+    fun getValorAtributo(atributo: Atributo): Int = when (atributo) {
+        Atributo.SABIDURIA -> sabiduria
+        Atributo.NOBLEZA -> nobleza
+        Atributo.VIRTUD -> virtud
+        Atributo.MALDAD -> maldad
+        Atributo.AUDACIA -> audacia
     }
 }
