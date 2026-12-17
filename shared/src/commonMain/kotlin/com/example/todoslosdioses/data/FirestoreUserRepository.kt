@@ -16,9 +16,8 @@ class FirestoreUserRepository : UserRepository {
 
     override suspend fun createUser(humano: Humano): Result<Humano> {
         return try {
-            val document = humano.toDocument()
-            val ref = collection.add(document)
-            Result.success(humano.copy(id = ref.id))
+            collection.document(humano.id).set(humano.toDocument())
+            Result.success(humano)
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Throwable) {

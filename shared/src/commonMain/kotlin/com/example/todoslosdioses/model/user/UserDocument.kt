@@ -3,11 +3,12 @@ package com.example.todoslosdioses.model.user
 import com.example.todoslosdioses.model.Atributo
 import com.example.todoslosdioses.model.user.characters.Dios
 import com.example.todoslosdioses.model.user.characters.Humano
-import com.google.firebase.Timestamp
-import com.google.firebase.firestore.DocumentId
+import dev.gitlive.firebase.firestore.Timestamp
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class UserDocument(
-    @DocumentId val id: String = "",
+    val id: String = "",
     val name: String = "",
     val rol: String = RolTipo.HUMANO.firestoreValue,
     val diosProtectorId: String? = null,
