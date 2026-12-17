@@ -5,13 +5,12 @@ import com.example.todoslosdioses.model.prueba.tipo.OraculoLibre
 import com.example.todoslosdioses.model.prueba.tipo.OraculoValoracion
 import com.example.todoslosdioses.model.prueba.tipo.PruebaPuntual
 import com.example.todoslosdioses.model.Atributo
-import com.google.firebase.firestore.DocumentId
-import kotlin.collections.orEmpty
-import kotlin.text.orEmpty
+import kotlinx.serialization.Serializable
 
-// Documento
+
+@Serializable
 data class PruebaDocument(
-    @DocumentId val id: String = "",
+    val id: String = "",
     val diosId: String = "",
     val tipo: String = PruebaTipo.PUNTUAL.firestoreValue,
     val atributo: String? = null,

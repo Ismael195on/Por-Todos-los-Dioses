@@ -1,7 +1,6 @@
 package com.example.todoslosdioses.model.prueba.asignacion
 
-import com.google.firebase.Timestamp
-
+import dev.gitlive.firebase.firestore.Timestamp
 data class Asignacion(
     val humanoId: String = "",
     val modoAsignacion: ModoAsignacion = ModoAsignacion.PUNTUAL,

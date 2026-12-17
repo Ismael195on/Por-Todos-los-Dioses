@@ -1,10 +1,11 @@
 package com.example.todoslosdioses.model.prueba.resultado
 
-import com.google.firebase.Timestamp
-import com.google.firebase.firestore.DocumentId
+import dev.gitlive.firebase.firestore.Timestamp
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class ResultadoDocument(
-    @DocumentId val humanoId: String = "",
+    val humanoId: String = "",
     val superada: Boolean = false,
     val deltaDestino: Double = 0.0,
     val respuestaTexto: String = "",

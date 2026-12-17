@@ -1,7 +1,6 @@
 package com.example.todoslosdioses.model.prueba.resultado
 
-import com.google.firebase.Timestamp
-
+import dev.gitlive.firebase.firestore.Timestamp
 data class Resultado(
     val humanoId: String = "",
     val superada: Boolean = false,
