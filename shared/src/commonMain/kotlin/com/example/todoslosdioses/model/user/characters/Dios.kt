@@ -10,7 +10,7 @@ data class Dios(
     override val verificado: Boolean = false,
     override val fotoUrl: String = "",
     override val fotoPublicId: String = "",
-    override val caracteristicas: com.example.todoslosdioses.model.user.Caracteristicas = Caracteristicas()
-) : com.example.todoslosdioses.model.user.UserBase() {
-    override val rol: com.example.todoslosdioses.model.user.RolTipo = RolTipo.DIOS
+    override val caracteristicas: Caracteristicas = Caracteristicas()
+) : UserBase() {
+    override val rol: RolTipo = RolTipo.DIOS
 }

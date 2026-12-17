@@ -1,10 +1,10 @@
 ﻿package com.example.todoslosdioses.data
 
-import com.example.todoslosdioses.model.user.UserBase
-import com.google.firebase.firestore.auth.User
+
+import com.example.todoslosdioses.model.user.characters.Humano
 
 interface UserRepository {
-
     //Crear usuario
-    suspend fun createUser(user: UserBase): Result<UserBase>
+    suspend fun createUser(humano: Humano): Result<Humano>
 }
+

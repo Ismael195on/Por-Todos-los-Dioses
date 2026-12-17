@@ -7,7 +7,7 @@ enum class ModoAsignacion(val firestoreValue: String) {
     AFIN("afin");
 
     companion object {
-        fun fromFirestore(value: String?): com.example.todoslosdioses.model.prueba.asignacion.ModoAsignacion =
+        fun fromFirestore(value: String?): ModoAsignacion =
             entries.find { it.firestoreValue.equals(value, ignoreCase = true) } ?: PUNTUAL
     }
 }

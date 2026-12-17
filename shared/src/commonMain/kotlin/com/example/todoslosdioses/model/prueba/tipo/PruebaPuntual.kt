@@ -12,6 +12,6 @@ data class PruebaPuntual(
     override val destinoFallo: Double = 0.0,
     override val atributo: Atributo = Atributo.SABIDURIA,
     val dificultadPorcentaje: Double = 0.0
-) : com.example.todoslosdioses.model.prueba.PruebaConAtributo() {
-    override val tipo: com.example.todoslosdioses.model.prueba.PruebaTipo = PruebaTipo.PUNTUAL
+) : PruebaConAtributo() {
+    override val tipo: PruebaTipo = PruebaTipo.PUNTUAL
 }

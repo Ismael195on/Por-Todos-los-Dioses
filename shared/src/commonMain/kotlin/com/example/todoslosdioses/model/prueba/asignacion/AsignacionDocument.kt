@@ -5,7 +5,7 @@ import com.google.firebase.firestore.DocumentId
 
 data class AsignacionDocument(
     @DocumentId val humanoId: String = "",
-    val modoAsignacion: String = EstadoAsignacion.PUNTUAL.firestoreValue,
+    val modoAsignacion: String = ModoAsignacion.PUNTUAL.firestoreValue,
     val estado: String = EstadoAsignacion.PENDIENTE.firestoreValue,
     val fechaAsignacion: Timestamp? = null
 )
@@ -13,10 +13,10 @@ data class AsignacionDocument(
 fun AsignacionDocument.toDomain(): Asignacion =
     Asignacion(
         humanoId = humanoId,
-        modoAsignacion = ModoAsignacion.Companion.fromFirestore(
+        modoAsignacion = ModoAsignacion.fromFirestore(
             modoAsignacion
         ),
-        estado = EstadoAsignacion.Companion.fromFirestore(
+        estado = EstadoAsignacion.fromFirestore(
             estado
         ),
         fechaAsignacion = fechaAsignacion

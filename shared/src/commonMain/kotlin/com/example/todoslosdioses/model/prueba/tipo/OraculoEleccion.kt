@@ -12,7 +12,7 @@ data class OraculoEleccion(
     override val destinoFallo: Double = 0.0,
     override val atributo: Atributo = Atributo.SABIDURIA,
     val opcionCorrecta: String = ""
-) : com.example.todoslosdioses.model.prueba.PruebaConAtributo() {
+) : PruebaConAtributo() {
     override val tipo: PruebaTipo = PruebaTipo.ORACULO_ELECCION
 }
 

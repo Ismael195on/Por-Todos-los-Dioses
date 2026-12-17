@@ -11,6 +11,6 @@ data class OraculoLibre(
     override val destinoFallo: Double = 0.0,
     val palabrasClave: List<String> = emptyList(),
     val porcentajePalabrasMinimo: Double = 0.0
-) : com.example.todoslosdioses.model.prueba.PruebaBase() {
+) : PruebaBase() {
     override val tipo: PruebaTipo = PruebaTipo.ORACULO_LIBRE
 }

@@ -5,7 +5,7 @@ enum class RolTipo(val firestoreValue: String) {
     DIOS("dios");
 
     companion object {
-        fun fromFirestore(value: String?): com.example.todoslosdioses.model.user.RolTipo =
+        fun fromFirestore(value: String?): RolTipo =
             entries.find { it.firestoreValue.equals(value, ignoreCase = true) } ?: HUMANO
     }
 }

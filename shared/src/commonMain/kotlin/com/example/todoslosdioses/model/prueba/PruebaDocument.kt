@@ -27,8 +27,8 @@ data class PruebaDocument(
 
 // Mappers 
 
-fun com.example.todoslosdioses.model.prueba.PruebaDocument.toDomain(): com.example.todoslosdioses.model.prueba.PruebaBase = when (PruebaTipo.Companion.fromFirestore(tipo)) {
-    PruebaTipo.ORACULO_LIBRE -> tipo.OraculoLibre(
+fun PruebaDocument.toDomain(): PruebaBase = when (PruebaTipo.fromFirestore(tipo)) {
+    PruebaTipo.ORACULO_LIBRE -> OraculoLibre(
         id = id,
         diosId = diosId,
         descripcionOrPregunta = descripcionOrPregunta,
@@ -37,7 +37,7 @@ fun com.example.todoslosdioses.model.prueba.PruebaDocument.toDomain(): com.examp
         palabrasClave = palabrasClave.orEmpty(),
         porcentajePalabrasMinimo = porcentajePalabrasMinimo ?: 0.0
     )
-    PruebaTipo.ORACULO_VALORACION -> tipo.OraculoValoracion(
+    PruebaTipo.ORACULO_VALORACION -> OraculoValoracion(
         id = id,
         diosId = diosId,
         descripcionOrPregunta = descripcionOrPregunta,
@@ -46,7 +46,7 @@ fun com.example.todoslosdioses.model.prueba.PruebaDocument.toDomain(): com.examp
         atributo = Atributo.fromFirestore(atributo),
         valoracionObjetivo = valoracionObjetivo ?: 0.0
     )
-    PruebaTipo.ORACULO_ELECCION -> tipo.OraculoEleccion(
+    PruebaTipo.ORACULO_ELECCION -> OraculoEleccion(
         id = id,
         diosId = diosId,
         descripcionOrPregunta = descripcionOrPregunta,
@@ -55,7 +55,7 @@ fun com.example.todoslosdioses.model.prueba.PruebaDocument.toDomain(): com.examp
         atributo = Atributo.fromFirestore(atributo),
         opcionCorrecta = opcionCorrecta.orEmpty()
     )
-    PruebaTipo.PUNTUAL -> tipo.PruebaPuntual(
+    PruebaTipo.PUNTUAL -> PruebaPuntual(
         id = id,
         diosId = diosId,
         descripcionOrPregunta = descripcionOrPregunta,
@@ -66,8 +66,8 @@ fun com.example.todoslosdioses.model.prueba.PruebaDocument.toDomain(): com.examp
     )
 }
 
-fun com.example.todoslosdioses.model.prueba.PruebaBase.toDocument(): com.example.todoslosdioses.model.prueba.PruebaDocument = when (this) {
-    is com.example.todoslosdioses.model.prueba.tipo.OraculoLibre -> PruebaDocument(
+fun PruebaBase.toDocument(): PruebaDocument = when (this) {
+    is OraculoLibre -> PruebaDocument(
         id = id,
         diosId = diosId,
         tipo = PruebaTipo.ORACULO_LIBRE.firestoreValue,
@@ -77,7 +77,7 @@ fun com.example.todoslosdioses.model.prueba.PruebaBase.toDocument(): com.example
         destinoAcierto = destinoAcierto,
         destinoFallo = destinoFallo
     )
-    is com.example.todoslosdioses.model.prueba.tipo.OraculoValoracion -> PruebaDocument(
+    is OraculoValoracion -> PruebaDocument(
         id = id,
         diosId = diosId,
         tipo = PruebaTipo.ORACULO_VALORACION.firestoreValue,
@@ -87,7 +87,7 @@ fun com.example.todoslosdioses.model.prueba.PruebaBase.toDocument(): com.example
         destinoAcierto = destinoAcierto,
         destinoFallo = destinoFallo
     )
-    is com.example.todoslosdioses.model.prueba.tipo.OraculoEleccion -> PruebaDocument(
+    is OraculoEleccion -> PruebaDocument(
         id = id,
         diosId = diosId,
         tipo = PruebaTipo.ORACULO_ELECCION.firestoreValue,
@@ -97,7 +97,7 @@ fun com.example.todoslosdioses.model.prueba.PruebaBase.toDocument(): com.example
         destinoAcierto = destinoAcierto,
         destinoFallo = destinoFallo
     )
-    is com.example.todoslosdioses.model.prueba.tipo.PruebaPuntual -> PruebaDocument(
+    is PruebaPuntual -> PruebaDocument(
         id = id,
         diosId = diosId,
         tipo = PruebaTipo.PUNTUAL.firestoreValue,
@@ -107,12 +107,5 @@ fun com.example.todoslosdioses.model.prueba.PruebaBase.toDocument(): com.example
         destinoAcierto = destinoAcierto,
         destinoFallo = destinoFallo
     )
-    else -> PruebaDocument(
-        id = PruebaBase.id,
-        diosId = PruebaBase.diosId,
-        tipo = PruebaBase.tipo.firestoreValue,
-        descripcionOrPregunta = PruebaBase.descripcionOrPregunta,
-        destinoAcierto = PruebaBase.destinoAcierto,
-        destinoFallo = PruebaBase.destinoFallo
-    )
+    else -> throw IllegalArgumentException("Tipo de prueba no soportado}")
 }
