@@ -1,4 +1,4 @@
-package com.example.todoslosdioses.ui.screens.login
+﻿package com.example.todoslosdioses.ui.screens.login
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -23,22 +23,23 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.todoslosdioses.ui.screens.login.LoginViewModel
 
 @Composable
-fun LoginScreen (
-    LoginViewModel: LoginViewModel = viewModel { LoginViewModel() }
+fun LoginScreen(
+    onRegistroClick: () -> Unit = {},
+    modifier: Modifier = Modifier,
+    loginViewModel: LoginViewModel = viewModel { LoginViewModel() }
 ) {
-
-    val email by LoginViewModel.email.collectAsState()
-    val pass by LoginViewModel.pass.collectAsState()
-    val emailError by LoginViewModel.emailError.collectAsState()
-    val passError by LoginViewModel.passError.collectAsState()
-    val isSaving by LoginViewModel.isSaving.collectAsState()
-    val mensaje by LoginViewModel.mensaje.collectAsState()
+    val email by loginViewModel.email.collectAsState()
+    val pass by loginViewModel.pass.collectAsState()
+    val emailError by loginViewModel.emailError.collectAsState()
+    val passError by loginViewModel.passError.collectAsState()
+    val isSaving by loginViewModel.isSaving.collectAsState()
+    val mensaje by loginViewModel.mensaje.collectAsState()
+    val logueado by loginViewModel.logueado.collectAsState()
 
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(24.dp),
@@ -54,7 +55,7 @@ fun LoginScreen (
 
         OutlinedTextField(
             value = email,
-            onValueChange = registroViewModel::onEmailChange,
+            onValueChange = { loginViewModel.onEmailChange(it) },
             label = { Text("Email") },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
@@ -70,7 +71,7 @@ fun LoginScreen (
 
         OutlinedTextField(
             value = pass,
-            onValueChange = registroViewModel::onPassChange,
+            onValueChange = { loginViewModel.onPassChange(it) },
             label = { Text("Contraseña") },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
@@ -85,15 +86,16 @@ fun LoginScreen (
         Spacer(modifier = Modifier.height(16.dp))
 
         Button(
-            onClick = registroViewModel::registrar,
+            onClick = { loginViewModel.iniciarSesion() },
             modifier = Modifier.fillMaxWidth(),
             enabled = !isSaving
         ) {
             Text(
-                //Cambiar el texto del boton, si esta intentando guardar un usuario
-                //el texto cambia a Registrando...
-                if (isSaving) {"Iniciando sesión..."}
-                else {"Iniciar sesión"}
+                if (isSaving) {
+                    "Iniciando sesión..."
+                } else {
+                    "Iniciar sesión"
+                }
             )
         }
 
@@ -101,7 +103,7 @@ fun LoginScreen (
             Spacer(modifier = Modifier.height(12.dp))
             Text(
                 text = mensaje ?: "",
-                color = if (registrado) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                color = if (logueado) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
                 fontWeight = FontWeight.Bold
             )
         }
@@ -109,11 +111,10 @@ fun LoginScreen (
         Spacer(modifier = Modifier.height(16.dp))
 
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(text = "¿Ya tienes una cuenta?")
-            TextButton(onClick = onRegistroClick) {
-                Text("Iniciar sesión")
+            Text(text = "¿No tienes una cuenta?")
+            TextButton(onClick = { onRegistroClick() }) {
+                Text("Regístrate")
             }
         }
     }
-
 }

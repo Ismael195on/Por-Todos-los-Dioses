@@ -1,24 +1,21 @@
-package com.example.todoslosdioses.ui.screens.login
+﻿package com.example.todoslosdioses.ui.screens.login
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.todoslosdioses.data.FirestoreUserRepository
-import com.example.todoslosdioses.data.UserRepository
+import com.example.todoslosdioses.auth.FirebaseAuthRepository
+import com.example.todoslosdioses.registrarLog
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-class LoginViewModel: ViewModel() {
+class LoginViewModel() : ViewModel() {
 
-    companion object{
-
-        private const val TAG = "TodosLosDioses-Registro"
-
+    companion object {
+        private const val TAG = "TodosLosDioses-Login"
     }
 
-    private val repository: UserRepository = FirestoreUserRepository()
+    private val authRepository = FirebaseAuthRepository()
 
     private val _email = MutableStateFlow("")
     val email: StateFlow<String> = _email.asStateFlow()
@@ -38,54 +35,78 @@ class LoginViewModel: ViewModel() {
     private val _mensaje = MutableStateFlow<String?>(null)
     val mensaje: StateFlow<String?> = _mensaje.asStateFlow()
 
-    private val _isLoading = MutableStateFlow(true)
-    val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
+    private val _logueado = MutableStateFlow(false)
+    val logueado: StateFlow<Boolean> = _logueado.asStateFlow()
 
+    fun onEmailChange(value: String) {
+        _email.value = value
+        _emailError.value = null
+    }
 
-    fun iniciarSesion(email: String, pass: String, onExito: () -> Unit) {
-        _mensaje.value = ""
-        Log.e(TAG, "INICIAR SESION: email = '$email'")
+    fun onPassChange(value: String) {
+        _pass.value = value
+        _passError.value = null
+    }
 
-        if (email.isBlank()) {
-            Log.w(TAG, "INICIAR SESION: email vacío")
-            _email.value = "Rellena el email"
-            return
+    fun clearMensaje() {
+        _mensaje.value = null
+    }
+
+    fun iniciarSesion() {
+        if (_isSaving.value) return
+
+        val email = _email.value.trim()
+        val pass = _pass.value.trim()
+
+        registrarLog(TAG, "INICIAR SESION: iniciando login con email = '$email'")
+
+        var valid = true
+
+        if (email.isEmpty()) {
+            _emailError.value = "Rellena el email"
+            valid = false
+        } else if (!isValidEmail(email)) {
+            _emailError.value = "El email no tiene un formato válido"
+            valid = false
         }
 
-        if (pass.isBlank()) {
-            Log.w(TAG, "INICIAR SESION: contraseña vacía")
-            _pass.value = "Rellena la contraseña"
+        if (pass.isEmpty()) {
+            _passError.value = "Rellena la contraseña"
+            valid = false
+        }
+
+        if (!valid) {
+            registrarLog(
+                TAG,
+                "INICIAR SESION: validación fallida (email='${_emailError.value}', pass='${_passError.value}')"
+            )
             return
         }
 
         viewModelScope.launch {
-            _isLoading.value = true
+            _isSaving.value = true
+            _mensaje.value = null
+            _logueado.value = false
 
-            try {
-                val resultado = repository.getUserByEmail(email)
-
-                if (resultado == null) {
-                    Log.e(TAG, "INICIAR SESION: no existe usuario con email '$email'")
-                    _email.value = "No se encontró ningún usuario con ese email"
-                    _mensaje.value = "No se encontró un usuario con ese email"
-                    //Ya que Jorge va a hacer cambios voy a esperar para terminar el Login
-                } else if (1 == 1//resultado. != pass
-                    ) {
-                    Log.e(TAG, "INICIAR SESION: contraseña incorrecta para '$email'")
-                    _pass.value = "Contraseña incorrecta"
-                    _mensaje.value = "Contraseña incorrecta"
-                } else {
-                    Log.e(TAG, "INICIAR SESION: login correcto: ${resultado.email}")
-                    //sesion.usuario = resultado
-                    //_usuario.value = resultado
-                    onExito()
-                }
-            } catch (e: Exception) {
-                Log.e(TAG, "INICIAR SESION: error", e)
-            } finally {
-                _isLoading.value = false
+            val auth = authRepository.loginWithEmail(email, pass)
+            val authUser = auth.user
+            if (authUser == null) {
+                registrarLog(TAG, "INICIAR SESION: error en Auth: ${auth.errorMessage}")
+                _mensaje.value = auth.errorMessage
+                _isSaving.value = false
+                return@launch
             }
+
+            registrarLog(TAG, "INICIAR SESION: login correcto para uid='${authUser.localId}'")
+            _pass.value = ""
+            _logueado.value = true
+            _mensaje.value = "Sesión iniciada correctamente"
+            _isSaving.value = false
         }
     }
 
+    private fun isValidEmail(email: String): Boolean {
+        val emailRegex = "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$".toRegex()
+        return emailRegex.matches(email)
+    }
 }
