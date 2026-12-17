@@ -16,6 +16,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -27,6 +28,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 @Composable
 fun LoginScreen(
     onRegistroClick: () -> Unit = {},
+    onLoginSuccess: () -> Unit = {},
     modifier: Modifier = Modifier,
     loginViewModel: LoginViewModel = viewModel { LoginViewModel() }
 ) {
@@ -37,6 +39,16 @@ fun LoginScreen(
     val isSaving by loginViewModel.isSaving.collectAsState()
     val mensaje by loginViewModel.mensaje.collectAsState()
     val logueado by loginViewModel.logueado.collectAsState()
+
+
+    //Si la variable logueado esta en true
+    //se ejecuta onLoginSuccess UNA sola vez
+
+    LaunchedEffect(logueado) {
+        if (logueado) {
+            onLoginSuccess()
+        }
+    }
 
     Column(
         modifier = modifier
