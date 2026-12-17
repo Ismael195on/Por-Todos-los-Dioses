@@ -3,6 +3,7 @@ package com.example.todoslosdioses.data
 import com.example.todoslosdioses.model.Atributo
 import com.example.todoslosdioses.model.user.RolTipo
 import com.example.todoslosdioses.model.user.*
+import com.example.todoslosdioses.model.user.characters.Dios
 import com.example.todoslosdioses.model.user.characters.Humano
 import com.example.todoslosdioses.registrarLog
 import dev.gitlive.firebase.Firebase
@@ -22,6 +23,23 @@ class FirestoreUserRepository : UserRepository {
             throw e
         } catch (e: Throwable) {
             registrarLog("FirestoreUserRepo", "Error en createUser: ${e.message}")
+            Result.failure(e)
+        }
+    }
+
+    //Devuelve los dioses guardados en FireStore
+    override suspend fun getDioses(): Result<List<Dios>> {
+        return try {
+            val snapshot = collection.get()
+            //Aqui usamos el UserDocument y filtramos por rol
+            val dioses = snapshot.documents
+                .map { doc -> doc.data<UserDocument>().toDomain() }
+                .filterIsInstance<Dios>()
+            Result.success(dioses)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            registrarLog("FirestoreUserRepo", "Error en getDioses: ${e.message}")
             Result.failure(e)
         }
     }
