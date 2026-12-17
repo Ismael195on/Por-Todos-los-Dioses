@@ -7,6 +7,11 @@ import com.example.todoslosdioses.model.user.characters.Humano
 interface UserRepository {
     //Crear usuario
     suspend fun createUser(humano: Humano): Result<Humano>
+    //Recoger Dioses
     suspend fun getDioses() : Result<List<Dios>>
+    //Recoger Humano (usuario normal)
+    suspend fun getHumano(id: String): Result<Humano>
+    //Cambiar el destino del humano
+    suspend fun actualizarDestino(humanoId: String, destino: Double): Result<Unit>
 }
 

@@ -1,13 +1,10 @@
 package com.example.todoslosdioses.data
 
-import com.example.todoslosdioses.model.Atributo
-import com.example.todoslosdioses.model.user.RolTipo
 import com.example.todoslosdioses.model.user.*
 import com.example.todoslosdioses.model.user.characters.Dios
 import com.example.todoslosdioses.model.user.characters.Humano
 import com.example.todoslosdioses.registrarLog
 import dev.gitlive.firebase.Firebase
-import dev.gitlive.firebase.firestore.DocumentSnapshot
 import dev.gitlive.firebase.firestore.firestore
 
 private const val USERS_COLLECTION = Collections.USUARIOS
@@ -33,7 +30,7 @@ class FirestoreUserRepository : UserRepository {
             val snapshot = collection.get()
             //Aqui usamos el UserDocument y filtramos por rol
             val dioses = snapshot.documents
-                .map { doc -> doc.data<UserDocument>().toDomain() }
+                .map { doc -> doc.data<UserDocument>().copy(id = doc.id).toDomain() }
                 .filterIsInstance<Dios>()
             Result.success(dioses)
         } catch (e: kotlinx.coroutines.CancellationException) {
@@ -43,44 +40,40 @@ class FirestoreUserRepository : UserRepository {
             Result.failure(e)
         }
     }
-}
 
-private fun DocumentSnapshot.toUsuario(): Humano {
-    val nombre = readStringField("name")
-    val rol = RolTipo.fromFirestore(readStringField("rol"))
-    if (rol != RolTipo.HUMANO) {
-        throw IllegalStateException("El documento '$id' no es un humano")
+    //Devuelve el humano con ese id
+    override suspend fun getHumano(id: String): Result<Humano> {
+        return try {
+            val doc = collection.document(id).get()
+            if (!doc.exists) {
+                return Result.failure(IllegalStateException("No existe el usuario '$id'"))
+            }
+            //Igual que en getDioses: UserDocument y luego al dominio
+            val user = doc.data<UserDocument>().copy(id = doc.id).toDomain()
+            if (user is Humano) {
+                Result.success(user)
+            } else {
+                Result.failure(IllegalStateException("El usuario '$id' no es un humano"))
+            }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            registrarLog("FirestoreUserRepo", "Error en getHumano: ${e.message}")
+            Result.failure(e)
+        }
     }
 
-    val fotoUrl = runCatching { readStringField("fotoUrl") }.getOrDefault("")
-    val fotoPublicId = runCatching { readStringField("fotoPublicId") }.getOrDefault("")
-    val diosProtectorId = runCatching { readStringField("diosProtectorId") }.getOrDefault("")
-    val verificado = runCatching { get<Boolean>("verificado") }.getOrDefault(false)
-    val destinoNeto = runCatching { get<Double>("destinoNeto") }.getOrDefault(0.0)
-    val estaVivo = runCatching { get<Boolean>("estaVivo") }.getOrDefault(true)
-    val stats = runCatching { get<Map<String, Int>>("caracteristicas") }.getOrDefault(emptyMap())
-
-    return Humano(
-        id = id,
-        name = nombre,
-        verificado = false,
-        fotoUrl = fotoUrl,
-        fotoPublicId = fotoPublicId,
-        caracteristicas = Caracteristicas(
-            sabiduria = stats[Atributo.SABIDURIA.firestoreValue] ?: 0,
-            nobleza = stats[Atributo.NOBLEZA.firestoreValue] ?: 0,
-            virtud = stats[Atributo.VIRTUD.firestoreValue] ?: 0,
-            maldad = stats[Atributo.MALDAD.firestoreValue] ?: 0,
-            audacia = stats[Atributo.AUDACIA.firestoreValue] ?: 0
-        ),
-        diosProtectorId = diosProtectorId,
-        destinoNeto = destinoNeto,
-        estaVivo = estaVivo
-    )
-}
-
-private fun DocumentSnapshot.readStringField(field: String): String {
-    return runCatching { get<String>(field) }.getOrElse {
-        throw IllegalStateException("El campo '$field' falta o no es texto válido en el documento '$id'")
+    //Actualiza solo el campo destinoNeto del humano
+    override suspend fun actualizarDestino(humanoId: String, destino: Double): Result<Unit> {
+        return try {
+            collection.document(humanoId).update("destinoNeto" to destino)
+            Result.success(Unit)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            registrarLog("FirestoreUserRepo", "Error en actualizarDestino: ${e.message}")
+            Result.failure(e)
+        }
     }
 }
+

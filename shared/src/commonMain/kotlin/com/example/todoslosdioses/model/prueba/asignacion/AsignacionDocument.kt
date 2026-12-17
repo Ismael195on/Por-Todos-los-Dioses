@@ -1,10 +1,11 @@
 package com.example.todoslosdioses.model.prueba.asignacion
 
-import com.google.firebase.Timestamp
-import com.google.firebase.firestore.DocumentId
+import dev.gitlive.firebase.firestore.Timestamp
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class AsignacionDocument(
-    @DocumentId val humanoId: String = "",
+    val humanoId: String = "",
     val modoAsignacion: String = ModoAsignacion.PUNTUAL.firestoreValue,
     val estado: String = EstadoAsignacion.PENDIENTE.firestoreValue,
     val fechaAsignacion: Timestamp? = null
