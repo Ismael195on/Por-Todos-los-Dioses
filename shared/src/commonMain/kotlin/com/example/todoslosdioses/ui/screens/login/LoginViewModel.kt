@@ -3,6 +3,9 @@
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.todoslosdioses.auth.FirebaseAuthRepository
+import com.example.todoslosdioses.data.FirestoreUserRepository
+import com.example.todoslosdioses.data.UserRepository
+import com.example.todoslosdioses.model.user.UserBase
 import com.example.todoslosdioses.registrarLog
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -16,6 +19,7 @@ class LoginViewModel() : ViewModel() {
     }
 
     private val authRepository = FirebaseAuthRepository()
+    private val repository: UserRepository = FirestoreUserRepository()
 
     private val _email = MutableStateFlow("")
     val email: StateFlow<String> = _email.asStateFlow()
@@ -37,6 +41,9 @@ class LoginViewModel() : ViewModel() {
 
     private val _logueado = MutableStateFlow(false)
     val logueado: StateFlow<Boolean> = _logueado.asStateFlow()
+
+    private val _usuario = MutableStateFlow<UserBase?>(null)
+    val usuario: StateFlow<UserBase?> = _usuario.asStateFlow()
 
     fun onEmailChange(value: String) {
         _email.value = value
@@ -87,6 +94,7 @@ class LoginViewModel() : ViewModel() {
             _isSaving.value = true
             _mensaje.value = null
             _logueado.value = false
+            _usuario.value = null
 
             val auth = authRepository.loginWithEmail(email, pass)
             val authUser = auth.user
@@ -97,6 +105,16 @@ class LoginViewModel() : ViewModel() {
                 return@launch
             }
 
+            val result = repository.getUser(authUser.localId)
+            val usuarioCargado = result.getOrNull()
+            if (usuarioCargado == null) {
+                registrarLog(TAG, "INICIAR SESION: no se encontró el usuario en Firestore")
+                _mensaje.value = "No se han podido cargar tus datos"
+                _isSaving.value = false
+                return@launch
+            }
+            _usuario.value = usuarioCargado
+
             registrarLog(TAG, "INICIAR SESION: login correcto para uid='${authUser.localId}'")
             _pass.value = ""
             _logueado.value = true
@@ -105,6 +123,7 @@ class LoginViewModel() : ViewModel() {
         }
     }
 
+    //verificar que el email es valido
     private fun isValidEmail(email: String): Boolean {
         val emailRegex = "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$".toRegex()
         return emailRegex.matches(email)
