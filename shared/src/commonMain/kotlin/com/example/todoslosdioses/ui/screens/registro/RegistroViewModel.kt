@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import com.example.todoslosdioses.logic.asignarDiosAleatorio
 
 class RegistroViewModel() : ViewModel() {
 
@@ -139,9 +140,22 @@ class RegistroViewModel() : ViewModel() {
         }
 
         viewModelScope.launch {
+
             _isSaving.value = true
             _mensaje.value = null
             _registrado.value = false
+
+            //Le asignamos Dios, tras buscar en el Firestore, como no estan añadidos aun le hago control de nulo
+            val dioses = repository.getDioses().getOrNull().orEmpty()
+            val dios = asignarDiosAleatorio(dioses)
+            if (dios == null) {
+                registrarLog(TAG, "REGISTRAR: no hay dioses disponibles en Firestore")
+                _mensaje.value = "Ahora mismo no hay dioses disponibles. Inténtalo más tarde"
+                _isSaving.value = false
+                return@launch
+            }
+            registrarLog(TAG, "REGISTRAR: dios protector asignado: ${dios.name}")
+
 
             // 1. Crear la cuenta en Firebase Auth (si el email ya existe, falla aquí)
             val auth = authRepository.registerWithEmail(email, pass)
@@ -159,7 +173,8 @@ class RegistroViewModel() : ViewModel() {
                 name = nombre,
                 fotoUrl = fotoUrl,
                 fotoPublicId = fotoPublicId,
-                caracteristicas = Caracteristicas.aleatorias()
+                caracteristicas = Caracteristicas.aleatorias(),
+                diosProtectorId = dios.id
             )
             val result = repository.createUser(humano)
 
