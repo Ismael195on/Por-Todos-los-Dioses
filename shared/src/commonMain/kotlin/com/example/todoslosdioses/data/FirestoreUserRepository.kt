@@ -31,14 +31,10 @@ class FirestoreUserRepository : UserRepository {
     override suspend fun getDioses(): Result<List<Dios>> {
         return try {
             val snapshot = collection.get()
-
+            //Aqui usamos el UserDocument y filtramos por rol
             val dioses = snapshot.documents
-                .filter { doc ->
-                    val rol = runCatching { doc.get<String>("rol") }.getOrDefault("")
-                    RolTipo.fromFirestore(rol) == RolTipo.DIOS
-                }
-                .map { doc -> doc.toDios() }
-
+                .map { doc -> doc.data<UserDocument>().toDomain() }
+                .filterIsInstance<Dios>()
             Result.success(dioses)
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
@@ -80,30 +76,6 @@ private fun DocumentSnapshot.toUsuario(): Humano {
         diosProtectorId = diosProtectorId,
         destinoNeto = destinoNeto,
         estaVivo = estaVivo
-    )
-}
-
-//Conversor a "Dios"
-private fun DocumentSnapshot.toDios(): Dios {
-    val nombre = readStringField("name")
-    val fotoUrl = runCatching { readStringField("fotoUrl") }.getOrDefault("")
-    val fotoPublicId = runCatching { readStringField("fotoPublicId") }.getOrDefault("")
-    val verificado = runCatching { get<Boolean>("verificado") }.getOrDefault(true)
-    val stats = runCatching { get<Map<String, Int>>("caracteristicas") }.getOrDefault(emptyMap())
-
-    return Dios(
-        id = id,
-        name = nombre,
-        verificado = verificado,
-        fotoUrl = fotoUrl,
-        fotoPublicId = fotoPublicId,
-        caracteristicas = Caracteristicas(
-            sabiduria = stats[Atributo.SABIDURIA.firestoreValue] ?: 0,
-            nobleza = stats[Atributo.NOBLEZA.firestoreValue] ?: 0,
-            virtud = stats[Atributo.VIRTUD.firestoreValue] ?: 0,
-            maldad = stats[Atributo.MALDAD.firestoreValue] ?: 0,
-            audacia = stats[Atributo.AUDACIA.firestoreValue] ?: 0
-        )
     )
 }
 
