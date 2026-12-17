@@ -24,6 +24,7 @@ import com.example.todoslosdioses.ui.screens.helpers.Sesion
 @Composable
 fun MainScreen(
     onVerHumanosClick: () -> Unit = {},
+    onVerPruebasClick: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
 
@@ -52,6 +53,16 @@ fun MainScreen(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text("Panel del dios: lista de sus humanos protegidos")
+            }
+        }
+        //Si es Humano aparecen las tareas por hacer
+        if (usuario.rol == RolTipo.HUMANO) {
+            Spacer(modifier = Modifier.height(24.dp))
+            Button(
+                onClick = onVerPruebasClick,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Mis pruebas pendientes")
             }
         }
     }
