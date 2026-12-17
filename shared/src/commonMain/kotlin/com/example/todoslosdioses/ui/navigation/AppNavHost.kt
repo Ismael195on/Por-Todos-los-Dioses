@@ -6,12 +6,15 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.todoslosdioses.ui.screens.humano.pruebas.PruebasPendientesScreen
 import com.example.todoslosdioses.ui.screens.login.LoginScreen
 import com.example.todoslosdioses.ui.screens.registro.RegistroScreen
 
 object Destinations {
     const val REGISTRO = "registro"
     const val LOGIN = "login"
+    const val MAIN = "main"
+    const val PRUEBAS_PENDIENTES = "pruebasPendientes/{humanoId}"
 }
 
 @Composable
@@ -32,6 +35,12 @@ fun AppNavHost(
         composable(Destinations.LOGIN) {
             LoginScreen(
                 onRegistroClick = { navController.popBackStack() }
+            )
+        }
+        composable(Destinations.PRUEBAS_PENDIENTES) {
+            PruebasPendientesScreen(
+                onPruebaClick = { pruebaId ->  },
+                onVolverClick = { /* B8 */ }
             )
         }
     }
