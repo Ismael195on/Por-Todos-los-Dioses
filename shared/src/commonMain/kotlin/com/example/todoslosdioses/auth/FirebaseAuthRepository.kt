@@ -1,5 +1,7 @@
 package com.example.todoslosdioses.auth
 
+import com.example.todoslosdioses.data.FirestoreUserRepository
+import com.example.todoslosdioses.data.UserRepository
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
@@ -34,12 +36,17 @@ class FirebaseAuthRepository(
         return authenticate("accounts:signUp", email, password)
     }
 
-    private suspend fun authenticate(endpoint: String, email: String, password: String): AuthResult {
+    private suspend fun authenticate(
+        endpoint: String,
+        email: String,
+        password: String
+    ): AuthResult {
         return try {
             val response: HttpResponse = client.post("$BASE_URL/$endpoint?key=$apiKey") {
                 contentType(ContentType.Application.Json)
                 setBody(AuthRequest(email = email, password = password))
             }
+
             if (response.status.isSuccess()) {
                 val body: AuthResponse = response.body()
                 AuthResult(
@@ -54,7 +61,7 @@ class FirebaseAuthRepository(
                 AuthResult(errorMessage = mapError(errorBody.error?.message))
             }
         } catch (e: Exception) {
-            AuthResult(errorMessage = "No se pudo conectar con Firebase. Revisa la conexión.")
+            AuthResult(errorMessage = "No se pudo conectar con Firebase. Revisa la conexión. \nError: ${e}.")
         }
     }
 
@@ -68,6 +75,7 @@ class FirebaseAuthRepository(
             message.startsWith("INVALID_LOGIN_CREDENTIALS") ||
                     message.startsWith("EMAIL_NOT_FOUND") ||
                     message.startsWith("INVALID_PASSWORD") -> "Correo o contraseña incorrectos."
+
             message.startsWith("USER_DISABLED") -> "La cuenta está deshabilitada."
             message.startsWith("WEAK_PASSWORD") -> "La contraseña es demasiado débil (mínimo 6 caracteres)."
             message.startsWith("MISSING_PASSWORD") -> "Debes introducir una contraseña."
