@@ -14,13 +14,15 @@ private var initialized = false
 private fun loadFirebaseProps(): Properties {
     val props = Properties()
     var dir: File? = File("").absoluteFile
-    while (dir != null) {
+    var encontrado = false
+    while (dir != null && !encontrado) {
         val f = File(dir, "firebase.properties")
         if (f.exists()) {
             f.inputStream().use { props.load(it) }
-            break
+            encontrado = true
+        } else {
+            dir = dir.parentFile
         }
-        dir = dir.parentFile
     }
     return props
 }

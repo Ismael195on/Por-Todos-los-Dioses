@@ -43,6 +43,23 @@ class FirestoreUserRepository : UserRepository {
             Result.failure(e)
         }
     }
+
+    //Obtener un usuario por su id
+    override suspend fun getUser(id: String): Result<UserBase> {
+        return try {
+            val documento = collection.document(id).get()
+            if (!documento.exists) {
+                return Result.failure(IllegalStateException("El usuario no tiene datos en Firestore"))
+            }
+            Result.success(documento.data<UserDocument>().toDomain())
+            //Mismas excepciones
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            registrarLog("FirestoreUserRepo", "Error en getUser: ${e.message}")
+            Result.failure(e)
+        }
+    }
 }
 
 private fun DocumentSnapshot.toUsuario(): Humano {
