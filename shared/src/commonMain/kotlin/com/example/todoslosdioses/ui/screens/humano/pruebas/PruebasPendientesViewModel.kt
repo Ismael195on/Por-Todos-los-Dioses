@@ -5,7 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.example.todoslosdioses.data.FirestorePruebaRepository
 import com.example.todoslosdioses.data.PruebaRepository
 import com.example.todoslosdioses.model.prueba.PruebaBase
+import com.example.todoslosdioses.model.user.characters.Humano
 import com.example.todoslosdioses.registrarLog
+import com.example.todoslosdioses.ui.screens.helpers.Sesion
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -30,13 +32,14 @@ class PruebasPendientesViewModel : ViewModel() {
     val error: StateFlow<String?> = _error.asStateFlow()
 
     fun cargarPruebas() {
-        val humanoId = Sesion.userId
-        if (humanoId.isNullOrBlank()) {
-            registrarLog(TAG, "CARGAR: no hay sesión iniciada")
+        val humano = Sesion.usuarioActual as? Humano
+        if (humano == null) {
+            registrarLog(TAG, "CARGAR: no hay un humano en la sesión")
             _error.value = "No se ha podido identificar al humano"
             _isLoading.value = false
             return
         }
+        val humanoId = humano.id
 
         //LAUNCH DEL VIEWMODEL AQUI
         viewModelScope.launch {

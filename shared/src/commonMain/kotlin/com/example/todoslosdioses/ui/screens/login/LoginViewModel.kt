@@ -7,6 +7,7 @@ import com.example.todoslosdioses.data.FirestoreUserRepository
 import com.example.todoslosdioses.data.UserRepository
 import com.example.todoslosdioses.model.user.UserBase
 import com.example.todoslosdioses.registrarLog
+import com.example.todoslosdioses.ui.screens.helpers.Sesion
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -114,6 +115,7 @@ class LoginViewModel() : ViewModel() {
                 return@launch
             }
             _usuario.value = usuarioCargado
+            Sesion.usuarioActual = usuarioCargado
 
             registrarLog(TAG, "INICIAR SESION: login correcto para uid='${authUser.localId}'")
             _pass.value = ""

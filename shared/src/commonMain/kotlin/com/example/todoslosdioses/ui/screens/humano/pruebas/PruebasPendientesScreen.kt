@@ -37,15 +37,15 @@ import com.example.todoslosdioses.ui.util.texto
 @Composable
 fun PruebasPendientesScreen(
     onPruebaClick: (String) -> Unit,
-    onVolverClick,
+    onVolverClick: () -> Unit,
     pruebasViewModel: PruebasPendientesViewModel = viewModel { PruebasPendientesViewModel() }
 ) {
     val pruebas by pruebasViewModel.pruebas.collectAsState()
     val isLoading by pruebasViewModel.isLoading.collectAsState()
     val error by pruebasViewModel.error.collectAsState()
 
-    //Se ejecuta cada vez que la pantalla entra en composición
-    //(también al volver de resolver una prueba, así la lista se refresca)
+
+    //tambien al volver de resolver una prueba, así la lista se refresca
     LaunchedEffect(Unit) {
         pruebasViewModel.cargarPruebas()
     }
@@ -62,7 +62,7 @@ fun PruebasPendientesScreen(
                 title = { Text("Pruebas pendientes") },
                 actions = {
                     TextButton(onClick = onVolverClick) {
-                        Text("Mi destino")
+                        Text("Volver")
                     }
                 },
                 scrollBehavior = scrollBehavior

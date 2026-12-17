@@ -3,7 +3,7 @@ package com.example.todoslosdioses.ui.util
 import com.example.todoslosdioses.model.Atributo
 import com.example.todoslosdioses.model.prueba.PruebaTipo
 
-//Basicamente para hacer mi tarea de "Normalizacion de texto", aqui estan los textos para el que el Usuario los vea bonitos
+//Basicamente para hacer mi tarea de "Normalizacion de texto", aqui estan los textos para los enum class
 
 //Nombre que se enseña en pantalla para cada atributo
 fun Atributo.texto(): String = when (this) {

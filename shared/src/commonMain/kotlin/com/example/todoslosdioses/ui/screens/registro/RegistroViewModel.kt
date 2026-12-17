@@ -9,6 +9,7 @@ import com.example.todoslosdioses.auth.FirebaseAuthRepository
 import com.example.todoslosdioses.model.user.Caracteristicas
 import com.example.todoslosdioses.model.user.characters.Humano
 import com.example.todoslosdioses.registrarLog
+import com.example.todoslosdioses.ui.screens.helpers.Sesion
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -183,6 +184,7 @@ class RegistroViewModel() : ViewModel() {
             result.fold(
                 onSuccess = { creado ->
                     registrarLog(TAG, "REGISTRAR: usuario creado: $creado")
+                    Sesion.usuarioActual = creado
                     _nombre.value = ""
                     _email.value = ""
                     _pass.value = ""
