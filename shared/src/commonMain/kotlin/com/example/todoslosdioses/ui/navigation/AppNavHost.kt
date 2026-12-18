@@ -7,8 +7,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.todoslosdioses.ui.screens.dios.editarAtributos.EditarAtributosDiosScreen
-import com.example.todoslosdioses.ui.screens.listaHumanos.HumanosListScreen
 import com.example.todoslosdioses.ui.screens.humano.pruebas.PruebasPendientesScreen
+import com.example.todoslosdioses.ui.screens.listaHumanos.HumanosListScreen
 import com.example.todoslosdioses.ui.screens.login.LoginScreen
 import com.example.todoslosdioses.ui.screens.main.MainScreen
 import com.example.todoslosdioses.ui.screens.registro.RegistroScreen
@@ -49,27 +49,18 @@ fun AppNavHost(
             )
         }
         composable(Destinations.MAIN) {
-            MainScreen(
-                onVerHumanosClick = { navController.navigate(Destinations.HUMANOS_LIST) },
-                onVerPruebasClick = { navController.navigate(Destinations.PRUEBAS_PENDIENTES) },
-                onVerAtributosClick = { navController.navigate(Destinations.DIOS_ATRIBUTOS) }
-            )
+            MainScreen()
         }
         composable(Destinations.PRUEBAS_PENDIENTES) {
             PruebasPendientesScreen(
-                onPruebaClick = { pruebaId ->  },
-                onVolverClick = { navController.popBackStack() }
+                onPruebaClick = { }
             )
         }
         composable(Destinations.HUMANOS_LIST) {
-            HumanosListScreen(
-                onVolverClick = { navController.popBackStack() }
-            )
+            HumanosListScreen()
         }
         composable(Destinations.DIOS_ATRIBUTOS) {
-            EditarAtributosDiosScreen(
-                onVolverClick = { navController.popBackStack() }
-            )
+            EditarAtributosDiosScreen()
         }
     }
 }
