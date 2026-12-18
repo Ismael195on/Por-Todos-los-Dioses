@@ -1,11 +1,13 @@
 package com.example.todoslosdioses.data
 
+import com.example.todoslosdioses.model.Atributo
 import com.example.todoslosdioses.model.user.*
 import com.example.todoslosdioses.model.user.characters.Dios
 import com.example.todoslosdioses.model.user.characters.Humano
 import com.example.todoslosdioses.registrarLog
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.firestore.firestore
+import kotlin.getOrElse
 
 private const val USERS_COLLECTION = Collections.USUARIOS
 
@@ -97,4 +99,36 @@ class FirestoreUserRepository : UserRepository {
             Result.failure(e)
         }
     }
+
+    override suspend fun getCaracteristicasDios(diosId: String): Result<Caracteristicas> {
+        return try {
+            val snapshot = getUser(diosId).getOrElse { return Result.failure(it) }
+
+            Result.success(snapshot.caracteristicas)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            registrarLog("FirestoreUserRepo", "Error en getHumanosProtegidos: ${e.message}")
+            Result.failure(e)
+        }
+    }
+
+    override suspend fun updateCaracteristicaDios(
+        diosId: String,
+        atributo: Atributo,
+        nuevoValor: Int
+    ): Result<Unit> {
+        return try {
+            val campo = "caracteristicas.${atributo.firestoreValue}"
+            collection.document(diosId)
+                .update(campo to nuevoValor)
+            Result.success(Unit)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            registrarLog("FirestoreUserRepo", "Error en updateCaracteristicaDios: ${e.message}")
+            Result.failure(e)
+        }
+    }
+
 }
