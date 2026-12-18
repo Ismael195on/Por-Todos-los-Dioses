@@ -31,14 +31,14 @@ fun MainScreen(
         verticalArrangement = Arrangement.Center
     ) {
 
-        //comprobamos que Sesion.usuarioActual no sea nulo
+        //comprobamos que usuario no sea nulo
         //porque al cerrar sesion crashea al poner el usuario a null
         //y pedir el nombre
 
-        if (Sesion.usuarioActual != null){
+        if (usuario != null){
 
             Text(
-                text = "Bienvenid@ ${usuario!!.name}",
+                text = "Bienvenid@ ${usuario.name}",
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold
             )
