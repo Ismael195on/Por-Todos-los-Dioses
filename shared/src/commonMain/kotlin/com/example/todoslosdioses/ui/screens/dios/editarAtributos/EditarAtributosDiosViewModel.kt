@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.todoslosdioses.data.FirestoreUserRepository
 import com.example.todoslosdioses.data.UserRepository
+import com.example.todoslosdioses.model.Atributo
 import com.example.todoslosdioses.model.user.Caracteristicas
 import com.example.todoslosdioses.model.user.characters.Dios
 import com.example.todoslosdioses.registrarLog
@@ -49,10 +50,40 @@ class EditarAtributosDiosViewModel: ViewModel() {
                     _caracteristicas.value = lista
                 },
                 onFailure = { throwable ->
-                    registrarLog(TAG, "CARGAR ATRIBUTOS: error: ${throwable.message}")
+                    registrarLog(TAG, "CARGAR ATRIBUTOS: error: ${throwable.message} with DiosId: ${dios.id}")
                     _error.value = "No se han podido cargar los atributos del dios. Intentalo de nuevo"
                 }
             )
+            _isLoading.value = false
+        }
+    }
+
+    fun updateAtributo(atributo: Atributo, nuevoValor: Int) {
+        val dios = Sesion.usuarioActual as? Dios
+        if (dios == null) {
+            registrarLog(TAG, "UPDATE ATRIBUTOS DIOS: no hay un dios en la sesion")
+            _error.value = "No se ha podido identificar al dios"
+            _isLoading.value = false
+            return
+        }
+
+        viewModelScope.launch {
+            _isLoading.value = true
+            _error.value = null
+            registrarLog(TAG, "UPDATE ATRIBUTOS DIOS: actualizando atributos de tu dios")
+
+            repository.updateCaracteristicaDios(dios.id, atributo, nuevoValor).fold(
+                onSuccess = {
+                    val actualizadas = _caracteristicas.value.conValorAtributo(atributo, nuevoValor)
+                    _caracteristicas.value = actualizadas
+                    registrarLog(TAG, "UPDATE ATRIBUTO: dios con atributos: $actualizadas")
+                },
+                onFailure = { throwable ->
+                    registrarLog(TAG, "UPDATE ATRIBUTO: error: ${throwable.message}")
+                    _error.value = "No se han podido actualizar el atributo del dios. Intentalo de nuevo"
+                }
+            )
+
             _isLoading.value = false
         }
     }

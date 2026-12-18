@@ -1,5 +1,6 @@
 package com.example.todoslosdioses.data
 
+import com.example.todoslosdioses.model.Atributo
 import com.example.todoslosdioses.model.user.Caracteristicas
 import com.example.todoslosdioses.model.user.UserBase
 import com.example.todoslosdioses.model.user.characters.Dios
@@ -20,4 +21,6 @@ interface UserRepository {
     suspend fun getHumanosProtegidos(diosId: String): Result<List<Humano>>
 
     suspend fun getCaracteristicasDios(diosId: String): Result<Caracteristicas>
+
+    suspend fun updateCaracteristicaDios(diosId: String, atributo: Atributo, nuevoValor: Int): Result<Unit>
 }

@@ -10,10 +10,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -24,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -53,7 +58,7 @@ fun EditarAtributosDiosScreen(
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     titleContentColor = MaterialTheme.colorScheme.primary,
                 ),
-                title = { Text("Humanos protegidos") },
+                title = { Text("Editar Atributos") },
                 actions = {
                     TextButton(onClick = onVolverClick) {
                         Text("Volver")
@@ -90,7 +95,12 @@ fun EditarAtributosDiosScreen(
                 }
 
                 else -> {
-                    CaracteristicasList(carateristicas)
+                    CaracteristicasList(
+                        caracteristicas,
+                        onCambiarValor = { atributo, nuevoValor ->
+                            viewModel.updateAtributo(atributo, nuevoValor)
+                        }
+                    )
                 }
             }
         }
@@ -98,46 +108,76 @@ fun EditarAtributosDiosScreen(
 }
 
 @Composable
-private fun CaracteristicasList(carateristicas: Caracteristicas) {
+private fun CaracteristicasList(
+    caracteristicas: Caracteristicas,
+    onCambiarValor: (Atributo, Int) -> Unit,
+    modifier: Modifier = Modifier,
+    minValor: Int = 1,
+    maxValor: Int = 10
+) {
+    val entries = remember(caracteristicas) { caracteristicas.toEntries() }
+
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         items(
-            items = carateristicas
-        ) { atributo ->
-            AtributoItem(atributo)
+            items = entries,
+            key = { (atributo, _) -> atributo.name }
+        ) { (atributo, valor) ->
+            AtributoItem(
+                atributo = atributo,
+                valor = valor,
+                onIncrement = {
+                    if (valor < maxValor) onCambiarValor(atributo, valor + 1)
+                },
+                onDecrement = {
+                    if (valor > minValor) onCambiarValor(atributo, valor - 1)
+                }
+            )
         }
     }
 }
 
 @Composable
-private fun AtributoItem(atributo: Atributo) {
-    Card(
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(
+private fun AtributoItem(
+    atributo: Atributo,
+    valor: Int,
+    onIncrement: () -> Unit,
+    onDecrement: () -> Unit
+) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Row(
             modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
                 text = atributo.name,
                 style = MaterialTheme.typography.titleMedium
             )
 
-            Row() {
-                IconButton(onClick = {}) {
-                    Icons.Filled.Plus
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                IconButton(onClick = onDecrement) {
+                    Icon(
+                        imageVector = Icons.Filled.Remove,
+                        contentDescription = "Reducir ${atributo.firestoreValue}"
+                    )
                 }
 
                 Text(
-                    text = atributo.ordinal,
+                    text = valor.toString(),
                     style = MaterialTheme.typography.titleMedium
                 )
 
-                IconButton( onClick = {}) {
-                    Icons.Filled.Remove
+                IconButton(onClick = onIncrement) {
+                    Icon(
+                        imageVector = Icons.Filled.Add,
+                        contentDescription = "Aumentar ${atributo.firestoreValue}"
+                    )
                 }
             }
         }
