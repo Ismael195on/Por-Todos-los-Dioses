@@ -1,0 +1,58 @@
+package com.example.todoslosdioses.ui.screens.dios.editarAtributos
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.todoslosdioses.data.FirestoreUserRepository
+import com.example.todoslosdioses.data.UserRepository
+import com.example.todoslosdioses.model.user.characters.Dios
+import com.example.todoslosdioses.registrarLog
+import com.example.todoslosdioses.ui.screens.helpers.Sesion
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+
+class EditarAtributosDiosViewModel: ViewModel() {
+    companion object {
+        private const val TAG = "TodosLosDioses-EditarAtributosDios-ViewModel"
+    }
+
+    private val repository: UserRepository = FirestoreUserRepository()
+
+    private val _dios = MutableStateFlow<List<Dios>>(emptyList())
+    val dios: StateFlow<List<Dios>> = _dios.asStateFlow()
+
+    private val _isLoading = MutableStateFlow(true)
+    val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
+
+    private val _error = MutableStateFlow<String?>(null)
+    val error: StateFlow<String?> = _error.asStateFlow()
+
+    fun cargarAtributos() {
+        val dios = Sesion.usuarioActual as? Dios
+        if (dios == null) {
+            registrarLog(TAG, "CARGAR ATRIBUTOS DIOS: no hay un dios en la sesion")
+            _error.value = "No se ha podido identificar al dios"
+            _isLoading.value = false
+            return
+        }
+
+        viewModelScope.launch {
+            _isLoading.value = true
+            _error.value = null
+            registrarLog(TAG, "CARGAR ATRIBUTOS DIOS: buscando atributos de tu dios")
+
+            repository.getDioses().fold(
+                onSuccess = { lista ->
+                    registrarLog(TAG, "CARGAR ATRIBUTOS: ${lista.size} dios con atributos")
+                    _dios.value = lista
+                },
+                onFailure = { throwable ->
+                    registrarLog(TAG, "CARGAR ATRIBUTOS: error: ${throwable.message}")
+                    _error.value = "No se han podido cargar los atributos del dios. Intentalo de nuevo"
+                }
+            )
+            _isLoading.value = false
+        }
+    }
+}
