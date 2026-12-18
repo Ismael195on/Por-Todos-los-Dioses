@@ -113,7 +113,7 @@ private fun CaracteristicasList(
     onCambiarValor: (Atributo, Int) -> Unit,
     modifier: Modifier = Modifier,
     minValor: Int = 1,
-    maxValor: Int = 10
+    maxValor: Int = 5
 ) {
     val entries = remember(caracteristicas) { caracteristicas.toEntries() }
 
