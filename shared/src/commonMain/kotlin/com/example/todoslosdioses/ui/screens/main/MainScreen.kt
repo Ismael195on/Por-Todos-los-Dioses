@@ -25,6 +25,7 @@ import com.example.todoslosdioses.ui.screens.helpers.Sesion
 fun MainScreen(
     onVerHumanosClick: () -> Unit = {},
     onVerPruebasClick: () -> Unit = {},
+    onVerAtributosClick: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
 
@@ -47,12 +48,23 @@ fun MainScreen(
         //para acceder a la lista de sus huimanos protegidos
         if (usuario.rol == RolTipo.DIOS) {
             Spacer(modifier = Modifier.height(24.dp))
+            Column() {
+                Button(
+                    onClick = onVerAtributosClick,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Panel del dios: lista de tus atributos")
+                }
 
-            Button(
-                onClick = onVerHumanosClick,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text("Panel del dios: lista de sus humanos protegidos")
+                Spacer(Modifier.padding(16.dp))
+
+                Button(
+                    onClick = onVerHumanosClick,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Panel del dios: lista de sus humanos protegidos")
+                }
+
             }
         }
         //Si es Humano aparecen las tareas por hacer

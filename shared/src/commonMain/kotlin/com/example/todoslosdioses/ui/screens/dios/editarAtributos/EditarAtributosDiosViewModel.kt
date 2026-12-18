@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.todoslosdioses.data.FirestoreUserRepository
 import com.example.todoslosdioses.data.UserRepository
+import com.example.todoslosdioses.model.user.Caracteristicas
 import com.example.todoslosdioses.model.user.characters.Dios
 import com.example.todoslosdioses.registrarLog
 import com.example.todoslosdioses.ui.screens.helpers.Sesion
@@ -19,8 +20,8 @@ class EditarAtributosDiosViewModel: ViewModel() {
 
     private val repository: UserRepository = FirestoreUserRepository()
 
-    private val _dios = MutableStateFlow<List<Dios>>(emptyList())
-    val dios: StateFlow<List<Dios>> = _dios.asStateFlow()
+    private val _caracteristicas = MutableStateFlow<Caracteristicas>(Caracteristicas())
+    val caracteristicas: StateFlow<Caracteristicas> = _caracteristicas.asStateFlow()
 
     private val _isLoading = MutableStateFlow(true)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
@@ -42,10 +43,10 @@ class EditarAtributosDiosViewModel: ViewModel() {
             _error.value = null
             registrarLog(TAG, "CARGAR ATRIBUTOS DIOS: buscando atributos de tu dios")
 
-            repository.getDioses().fold(
+            repository.getCaracteristicasDios(dios.id).fold(
                 onSuccess = { lista ->
-                    registrarLog(TAG, "CARGAR ATRIBUTOS: ${lista.size} dios con atributos")
-                    _dios.value = lista
+                    registrarLog(TAG, "CARGAR ATRIBUTOS: dios con atributos: ${_caracteristicas}")
+                    _caracteristicas.value = lista
                 },
                 onFailure = { throwable ->
                     registrarLog(TAG, "CARGAR ATRIBUTOS: error: ${throwable.message}")

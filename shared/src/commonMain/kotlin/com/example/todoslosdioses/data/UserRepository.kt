@@ -1,5 +1,6 @@
 package com.example.todoslosdioses.data
 
+import com.example.todoslosdioses.model.user.Caracteristicas
 import com.example.todoslosdioses.model.user.UserBase
 import com.example.todoslosdioses.model.user.characters.Dios
 import com.example.todoslosdioses.model.user.characters.Humano
@@ -17,4 +18,6 @@ interface UserRepository {
     suspend fun actualizarDestino(humanoId: String, destino: Double): Result<Unit>
     //Recoger humanos protegidos por un dios
     suspend fun getHumanosProtegidos(diosId: String): Result<List<Humano>>
+
+    suspend fun getCaracteristicasDios(diosId: String): Result<Caracteristicas>
 }

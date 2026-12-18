@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -13,6 +14,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -26,7 +28,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.todoslosdioses.model.user.characters.Dios
+import com.example.todoslosdioses.model.user.Caracteristicas
+import com.example.todoslosdioses.model.Atributo
 
 @Composable
 fun EditarAtributosDiosScreen(
@@ -34,7 +37,7 @@ fun EditarAtributosDiosScreen(
     modifier: Modifier = Modifier,
     viewModel: EditarAtributosDiosViewModel = viewModel{ EditarAtributosDiosViewModel() }
 ) {
-    val dios by viewModel.dios.collectAsState()
+    val caracteristicas by viewModel.caracteristicas.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
     val error by viewModel.error.collectAsState()
 
@@ -86,15 +89,8 @@ fun EditarAtributosDiosScreen(
                     }
                 }
 
-                dios.isEmpty() -> {
-                    Text(
-                        text = "No tienes atributos de dioses",
-                        modifier = Modifier.padding(16.dp)
-                    )
-                }
-
                 else -> {
-                    AtributosList(dioses = dios)
+                    CaracteristicasList(carateristicas)
                 }
             }
         }
@@ -102,23 +98,22 @@ fun EditarAtributosDiosScreen(
 }
 
 @Composable
-private fun AtributosList(dioses: List<Dios>) {
+private fun CaracteristicasList(carateristicas: Caracteristicas) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         items(
-            items = dioses,
-            key = { it.id }
-        ) { dios ->
-            AtributoItem(dios = dios)
+            items = carateristicas
+        ) { atributo ->
+            AtributoItem(atributo)
         }
     }
 }
 
 @Composable
-private fun AtributoItem(dios: Dios) {
+private fun AtributoItem(atributo: Atributo) {
     Card(
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -127,17 +122,24 @@ private fun AtributoItem(dios: Dios) {
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Text(
-                text = dios.name,
+                text = atributo.name,
                 style = MaterialTheme.typography.titleMedium
             )
-            Text(
-                text = "Verificado: ${dios.verificado}",
-                style = MaterialTheme.typography.bodySmall
-            )
-            Text(
-                text = "Destino neto: ${dios.caracteristicas}",
-                style = MaterialTheme.typography.bodyMedium
-            )
+
+            Row() {
+                IconButton(onClick = {}) {
+                    Icons.Filled.Plus
+                }
+
+                Text(
+                    text = atributo.ordinal,
+                    style = MaterialTheme.typography.titleMedium
+                )
+
+                IconButton( onClick = {}) {
+                    Icons.Filled.Remove
+                }
+            }
         }
     }
 }

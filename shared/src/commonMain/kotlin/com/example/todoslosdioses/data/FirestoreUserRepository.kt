@@ -97,4 +97,19 @@ class FirestoreUserRepository : UserRepository {
             Result.failure(e)
         }
     }
+
+    override suspend fun getCaracteristicasDios(diosId: String): Result<Caracteristicas> {
+        return try {
+            val snapshot = collection.get()
+            val dios = snapshot.documents
+                .filterIsInstance<Dios>()
+                .filter { it.id == diosId}
+            Result.success(dios[0].caracteristicas)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            registrarLog("FirestoreUserRepo", "Error en getHumanosProtegidos: ${e.message}")
+            Result.failure(e)
+        }
+    }
 }
