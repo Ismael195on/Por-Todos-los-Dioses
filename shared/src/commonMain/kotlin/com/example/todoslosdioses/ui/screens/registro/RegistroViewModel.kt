@@ -4,13 +4,17 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.todoslosdioses.data.FirestoreUserRepository
 import com.example.todoslosdioses.data.UserRepository
-import com.example.todoslosdioses.model.Rol
-import com.example.todoslosdioses.model.appdata.User
+import com.example.todoslosdioses.model.user.RolTipo
+import com.example.todoslosdioses.auth.FirebaseAuthRepository
+import com.example.todoslosdioses.model.user.Caracteristicas
+import com.example.todoslosdioses.model.user.characters.Humano
 import com.example.todoslosdioses.registrarLog
+import com.example.todoslosdioses.ui.screens.helpers.Sesion
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import com.example.todoslosdioses.logic.asignarDiosAleatorio
 
 class RegistroViewModel() : ViewModel() {
 
@@ -24,6 +28,7 @@ class RegistroViewModel() : ViewModel() {
     }
 
     private val repository: UserRepository = FirestoreUserRepository()
+    private val authRepository = FirebaseAuthRepository()
     private val _nombre = MutableStateFlow("")
     val nombre: StateFlow<String> = _nombre.asStateFlow()
 
@@ -35,8 +40,8 @@ class RegistroViewModel() : ViewModel() {
 
     //Rol siempre se va a quedar como Humano, no te da la opcion en la screen para escoger
 
-    private val _rol = MutableStateFlow(Rol.HUMANO)
-    val rol: StateFlow<Rol> = _rol.asStateFlow()
+    private val _rol = MutableStateFlow(RolTipo.HUMANO)
+    val rol: StateFlow<RolTipo> = _rol.asStateFlow()
 
     private val _fotoUrl = MutableStateFlow("")
     val fotoUrl: StateFlow<String> = _fotoUrl.asStateFlow()
@@ -77,7 +82,7 @@ class RegistroViewModel() : ViewModel() {
         _passError.value = null
     }
 
-    fun onRolChange(value: Rol) {
+    fun onRolChange(value: RolTipo) {
         _rol.value = value
     }
 
@@ -136,45 +141,54 @@ class RegistroViewModel() : ViewModel() {
         }
 
         viewModelScope.launch {
+
             _isSaving.value = true
             _mensaje.value = null
             _registrado.value = false
 
-            val existente = repository.getUserByEmail(email)
-            val usuarioExistente = existente.getOrNull()
-            if (existente.isFailure) {
-                val error = existente.exceptionOrNull()
-                registrarLog(TAG, "REGISTRAR: error comprobando email '$email': ${error?.message}")
-                _mensaje.value = mapError(error)
+            //Le asignamos Dios, tras buscar en el Firestore, como no estan añadidos aun le hago control de nulo
+            val dioses = repository.getDioses().getOrNull().orEmpty()
+            val dios = asignarDiosAleatorio(dioses)
+            if (dios == null) {
+                registrarLog(TAG, "REGISTRAR: no hay dioses disponibles en Firestore")
+                _mensaje.value = "Ahora mismo no hay dioses disponibles. Inténtalo más tarde"
+                _isSaving.value = false
+                return@launch
+            }
+            registrarLog(TAG, "REGISTRAR: dios protector asignado: ${dios.name}")
+
+
+            // 1. Crear la cuenta en Firebase Auth (si el email ya existe, falla aquí)
+            val auth = authRepository.registerWithEmail(email, pass)
+            val authUser = auth.user
+            if (authUser == null) {
+                registrarLog(TAG, "REGISTRAR: error en Auth: ${auth.errorMessage}")
+                _mensaje.value = auth.errorMessage
                 _isSaving.value = false
                 return@launch
             }
 
-            if (usuarioExistente != null) {
-                registrarLog(TAG, "REGISTRAR: ya existe un usuario con email '$email'")
-                _emailError.value = "Ya existe una cuenta con ese email"
-                _isSaving.value = false
-                return@launch
-            }
-
-            val result = repository.createUser(
-                User(
-                    nombre = nombre,
-                    email = email,
-                    rol = _rol.value,
-                    fotoUrl = fotoUrl,
-                    fotoPublicId = fotoPublicId
-                )
+            // 2. Guardar el humano en Firestore
+            val humano = Humano(
+                id = authUser.localId,
+                name = nombre,
+                fotoUrl = fotoUrl,
+                fotoPublicId = fotoPublicId,
+                caracteristicas = Caracteristicas.aleatorias(),
+                diosProtectorId = dios.id
             )
+            val result = repository.createUser(humano)
+
 
             //Funcion para saber si se ha registrado el usuario
             result.fold(
                 onSuccess = { creado ->
                     registrarLog(TAG, "REGISTRAR: usuario creado: $creado")
+                    Sesion.usuarioActual = creado
                     _nombre.value = ""
                     _email.value = ""
                     _pass.value = ""
-                    _rol.value = Rol.HUMANO
+                    _rol.value = RolTipo.HUMANO
                     _fotoUrl.value = ""
                     _fotoPublicId.value = ""
                     _registrado.value = true
@@ -205,12 +219,15 @@ class RegistroViewModel() : ViewModel() {
         return when {
             message.contains("PERMISSION_DENIED", ignoreCase = true) ->
                 "Permiso denegado. Revisa las reglas de Firestore."
+
             message.contains("UNAVAILABLE", ignoreCase = true) ||
-                message.contains("NETWORK", ignoreCase = true) ||
-                message.contains("Unable to resolve host", ignoreCase = true) ->
+                    message.contains("NETWORK", ignoreCase = true) ||
+                    message.contains("Unable to resolve host", ignoreCase = true) ->
                 "Error de conexión. Comprueba tu red e inténtalo de nuevo."
+
             message.contains("FAILED_PRECONDITION", ignoreCase = true) ->
                 "Firestore no está configurado correctamente."
+
             message.isNotBlank() -> "Error: $message"
             else -> "Ha ocurrido un error inesperado."
         }

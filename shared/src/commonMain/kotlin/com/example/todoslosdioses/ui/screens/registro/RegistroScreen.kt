@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Visibility
@@ -22,6 +21,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,6 +39,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 @Composable
 fun RegistroScreen(
     onIniciarSesionClick: () -> Unit = {},
+    onRegistroSuccess: () -> Unit = {},
     modifier: Modifier = Modifier,
     registroViewModel: RegistroViewModel = viewModel { RegistroViewModel() }
 ) {
@@ -53,6 +54,17 @@ fun RegistroScreen(
     val isSaving by registroViewModel.isSaving.collectAsState()
     val mensaje by registroViewModel.mensaje.collectAsState()
     val registrado by registroViewModel.registrado.collectAsState()
+
+
+    //lo mismo que en el LaunchedEffect... del login
+    //Si la variable registrado esta en true
+    //se ejecuta onRegistroSuccess UNA sola vez
+
+    LaunchedEffect(registrado) {
+        if (registrado) {
+            onRegistroSuccess()
+        }
+    }
 
     Column(
         modifier = modifier

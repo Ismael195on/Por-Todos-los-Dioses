@@ -6,3 +6,8 @@ Me gustaría, a modo de bitácora, que crearas un LOG.md en la carpeta raíz con
 Quiero que veas como tengo la pantalla de registro. Tienes toda la información de como lo quiero en todos los .md que encontrarás en la carpeta madre de este proyecto. `AGENTS.md`, `PROMPT.md`, `INSTRUCTIONS.md`, `SKILL.md`.
 
 Durante todo este proceso en el `LOG.md`, me vas a ir poniendo todos los cambios realizados, al final del documento. Encabezado por 2 - Ismael
+
+
+//Esto se lo pedi porque al parecer no estaba terminado del todo y no estaban funionando los repositorios cuando deberian
+
+Quiero que cojas todas las variables del firebase.properties para ponerlas en los repositorios donde hagan falta, tienes que ajustarte a como todo esta programado, analiza todo el codigo para saber como programamos y tienes toda la informacion en `AGENTS.md`, `INSTRUCTIONS.md`, `SKILL.md`.

@@ -6,10 +6,19 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.todoslosdioses.ui.screens.listaHumanos.HumanosListScreen
+import com.example.todoslosdioses.ui.screens.humano.pruebas.PruebasPendientesScreen
+import com.example.todoslosdioses.ui.screens.login.LoginScreen
+import com.example.todoslosdioses.ui.screens.main.MainScreen
 import com.example.todoslosdioses.ui.screens.registro.RegistroScreen
 
 object Destinations {
     const val REGISTRO = "registro"
+    const val LOGIN = "login"
+    const val MAIN = "main"
+    const val PRUEBAS_PENDIENTES = "pruebasPendientes"
+    const val HUMANOS_LIST = "humanosList"
+
 }
 
 @Composable
@@ -24,7 +33,35 @@ fun AppNavHost(
     ) {
         composable(Destinations.REGISTRO) {
             RegistroScreen(
-                onIniciarSesionClick = { }
+                onIniciarSesionClick = { navController.navigate(Destinations.LOGIN) },
+                onRegistroSuccess = {
+                    navController.navigate(Destinations.MAIN)
+                }
+            )
+        }
+        composable(Destinations.LOGIN) {
+            LoginScreen(
+                onRegistroClick = { navController.popBackStack() },
+                onLoginSuccess = {
+                    navController.navigate(Destinations.MAIN)
+                }
+            )
+        }
+        composable(Destinations.MAIN) {
+            MainScreen(
+                onVerHumanosClick = { navController.navigate(Destinations.HUMANOS_LIST) },
+                onVerPruebasClick = { navController.navigate(Destinations.PRUEBAS_PENDIENTES) }
+            )
+        }
+        composable(Destinations.PRUEBAS_PENDIENTES) {
+            PruebasPendientesScreen(
+                onPruebaClick = { pruebaId ->  },
+                onVolverClick = { navController.popBackStack() }
+            )
+        }
+        composable(Destinations.HUMANOS_LIST) {
+            HumanosListScreen(
+                onVolverClick = { navController.popBackStack() }
             )
         }
     }

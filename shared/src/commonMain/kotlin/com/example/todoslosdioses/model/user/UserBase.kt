@@ -1,10 +1,9 @@
-package com.example.todoslosdioses.model.appdata
+package com.example.todoslosdioses.model.user
 
-abstract class User {
+abstract class UserBase {
     abstract val id: String
     abstract val name: String
-    abstract val email: String
-    abstract val rol: String
+    abstract val rol: RolTipo
     abstract val verificado: Boolean
     abstract val fotoUrl: String
     abstract val fotoPublicId: String

@@ -1,0 +1,16 @@
+package com.example.todoslosdioses.model.prueba.tipo
+
+import com.example.todoslosdioses.model.prueba.PruebaBase
+import com.example.todoslosdioses.model.prueba.PruebaTipo
+
+data class OraculoLibre(
+    override val id: String = "",
+    override val diosId: String = "",
+    override val descripcionOrPregunta: String = "",
+    override val destinoAcierto: Double = 0.0,
+    override val destinoFallo: Double = 0.0,
+    val palabrasClave: List<String> = emptyList(),
+    val porcentajePalabrasMinimo: Double = 0.0
+) : PruebaBase() {
+    override val tipo: PruebaTipo = PruebaTipo.ORACULO_LIBRE
+}

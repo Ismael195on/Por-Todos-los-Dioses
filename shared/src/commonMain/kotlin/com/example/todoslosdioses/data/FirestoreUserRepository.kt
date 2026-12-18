@@ -1,47 +1,21 @@
 package com.example.todoslosdioses.data
 
-import com.example.todoslosdioses.model.appdata.User
-import com.example.todoslosdioses.model.Rol
+import com.example.todoslosdioses.model.user.*
+import com.example.todoslosdioses.model.user.characters.Dios
+import com.example.todoslosdioses.model.user.characters.Humano
 import com.example.todoslosdioses.registrarLog
 import dev.gitlive.firebase.Firebase
-import dev.gitlive.firebase.firestore.DocumentSnapshot
 import dev.gitlive.firebase.firestore.firestore
-import kotlinx.serialization.Serializable
 
 private const val USERS_COLLECTION = Collections.USUARIOS
 
-@Serializable
-private data class UsuarioDocument(
-    val nombre: String,
-    val email: String,
-    val rol: String,
-    val fotoUrl: String = "",
-    val fotoPublicId: String = ""
-)
-
 class FirestoreUserRepository : UserRepository {
-
     private val collection = Firebase.firestore.collection(USERS_COLLECTION)
 
-    override suspend fun createUser(user: User): Result<User> {
+    override suspend fun createUser(humano: Humano): Result<Humano> {
         return try {
-            val document = UsuarioDocument(
-                nombre = user.nombre.trim(),
-                email = user.email.trim(),
-                rol = user.rol.name,
-                fotoUrl = user.fotoUrl.trim(),
-                fotoPublicId = user.fotoPublicId.trim()
-            )
-            val ref = collection.add(document)
-            Result.success(
-                user.copy(
-                    uid = ref.id,
-                    nombre = document.nombre,
-                    email = document.email,
-                    fotoUrl = document.fotoUrl,
-                    fotoPublicId = document.fotoPublicId
-                )
-            )
+            collection.document(humano.id).set(humano.toDocument())
+            Result.success(humano)
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Throwable) {
@@ -50,45 +24,77 @@ class FirestoreUserRepository : UserRepository {
         }
     }
 
-    override suspend fun getUserByEmail(email: String): Result<User?> {
+    //Devuelve los dioses guardados en FireStore
+    override suspend fun getDioses(): Result<List<Dios>> {
         return try {
-            val snapshot = collection
-                .where { "email" equalTo email.trim() }
-                .get()
-            val user = snapshot.documents.firstOrNull()?.toUsuario()
-            Result.success(user)
+            val snapshot = collection.get()
+            //Aqui usamos el UserDocument y filtramos por rol
+            val dioses = snapshot.documents
+                .map { doc -> doc.data<UserDocument>().copy(id = doc.id).toDomain() }
+                .filterIsInstance<Dios>()
+            Result.success(dioses)
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Throwable) {
-            registrarLog("FirestoreUserRepo", "Error en getUserByEmail: ${e.message}")
+            registrarLog("FirestoreUserRepo", "Error en getDioses: ${e.message}")
             Result.failure(e)
         }
     }
-}
 
-private fun DocumentSnapshot.toUsuario(): User {
-    val nombre = readStringField("nombre")
-    val email = readStringField("email")
-    val rolValue = readStringField("rol")
-    val fotoUrl = runCatching { readStringField("fotoUrl") }.getOrDefault("")
-    val fotoPublicId = runCatching { readStringField("fotoPublicId") }.getOrDefault("")
-
-    val rol = runCatching { Rol.valueOf(rolValue) }.getOrElse {
-        throw IllegalStateException("El campo 'rol' no es válido en el documento '$id'")
+    //Obtener un usuario por su id
+    override suspend fun getUser(id: String): Result<UserBase> {
+        return try {
+            val documento = collection.document(id).get()
+            if (!documento.exists) {
+                return Result.failure(IllegalStateException("El usuario no tiene datos en Firestore"))
+            }
+            Result.success(documento.data<UserDocument>().copy(id = documento.id).toDomain())
+            //Mismas excepciones
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            registrarLog("FirestoreUserRepo", "Error en getUser: ${e.message}")
+            Result.failure(e)
+        }
     }
 
-    return User(
-        uid = id,
-        nombre = nombre,
-        email = email,
-        rol = rol,
-        fotoUrl = fotoUrl,
-        fotoPublicId = fotoPublicId
-    )
-}
+    //Devuelve el humano con ese id (reutiliza getUser y comprueba que es humano)
+    override suspend fun getHumano(id: String): Result<Humano> {
+        val user = getUser(id).getOrElse { return Result.failure(it) }
+        return if (user is Humano) {
+            Result.success(user)
+        } else {
+            Result.failure(IllegalStateException("El usuario '$id' no es un humano"))
+        }
+    }
 
-private fun DocumentSnapshot.readStringField(field: String): String {
-    return runCatching { get<String>(field) }.getOrElse {
-        throw IllegalStateException("El campo '$field' falta o no es texto válido en el documento '$id'")
+    //Actualiza solo el campo destinoNeto del humano
+    override suspend fun actualizarDestino(humanoId: String, destino: Double): Result<Unit> {
+        return try {
+            collection.document(humanoId).update("destinoNeto" to destino)
+            Result.success(Unit)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            registrarLog("FirestoreUserRepo", "Error en actualizarDestino: ${e.message}")
+            Result.failure(e)
+        }
+    }
+
+    //Devuelve los humanos protegidos por el dios indicado
+    override suspend fun getHumanosProtegidos(diosId: String): Result<List<Humano>> {
+        return try {
+            val snapshot = collection.get()
+            val humanos = snapshot.documents
+                .map { doc -> doc.data<UserDocument>().copy(id = doc.id).toDomain() }
+                .filterIsInstance<Humano>()
+                .filter { it.diosProtectorId == diosId }
+            Result.success(humanos)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            registrarLog("FirestoreUserRepo", "Error en getHumanosProtegidos: ${e.message}")
+            Result.failure(e)
+        }
     }
 }

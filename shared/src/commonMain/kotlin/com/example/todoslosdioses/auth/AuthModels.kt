@@ -3,14 +3,14 @@ package com.example.todoslosdioses.auth
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-@kotlinx.serialization.Serializable
+@Serializable
 data class AuthRequest(
     val email: String,
     val password: String,
     val returnSecureToken: Boolean = true
 )
 
-@kotlinx.serialization.Serializable
+@Serializable
 data class AuthResponse(
     val idToken: String = "",
     val email: String = "",
@@ -20,12 +20,12 @@ data class AuthResponse(
     val registered: Boolean = false
 )
 
-@kotlinx.serialization.Serializable
+@Serializable
 data class FirebaseErrorResponse(
     val error: FirebaseError? = null
 )
 
-@kotlinx.serialization.Serializable
+@Serializable
 data class FirebaseError(
     val code: Int = 0,
     val message: String = "",
