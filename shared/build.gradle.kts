@@ -60,6 +60,7 @@ kotlin {
             implementation(libs.ktor.client.contentNegotiation)
             implementation(libs.ktor.serialization.kotlinxJson)
             implementation("org.jetbrains.androidx.navigation:navigation-compose:2.9.2")
+            implementation("androidx.compose.material:material-icons-extended:1.7.8")
         }
         jvmMain.dependencies {
             implementation(libs.ktor.client.cio)
