@@ -1,8 +1,13 @@
 ﻿package com.example.todoslosdioses.ui.screens.helpers
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.example.todoslosdioses.model.user.UserBase
 
-//Guardamos el usuario para acceder mas facilmente
 object Sesion {
-    var usuarioActual: UserBase? = null
+    //Lo hago como un mutableStateOf, para que en las main.kt de cada App
+    //se actualice cada vez que cambiamos el valor
+    //pq si lo hago como una variable normal, no se actualiza y se queda como null
+    var usuarioActual: UserBase? by mutableStateOf(null)
 }
