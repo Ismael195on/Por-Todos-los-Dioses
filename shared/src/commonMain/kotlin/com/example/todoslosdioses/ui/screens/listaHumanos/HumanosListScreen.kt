@@ -1,5 +1,6 @@
-package com.example.todoslosdioses.ui.screens.listaHumanos
+﻿package com.example.todoslosdioses.ui.screens.listaHumanos
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,14 +12,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -29,10 +25,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.todoslosdioses.model.user.characters.Humano
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HumanosListScreen(
-    onVolverClick: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HumanosListViewModel = viewModel { HumanosListViewModel() }
 ) {
@@ -44,60 +38,40 @@ fun HumanosListScreen(
         viewModel.cargarHumanos()
     }
 
-    Scaffold(
-        modifier = modifier,
-        topBar = {
-            CenterAlignedTopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    titleContentColor = MaterialTheme.colorScheme.primary,
-                ),
-                title = { Text("Humanos protegidos") },
-                actions = {
-                    TextButton(onClick = onVolverClick) {
-                        Text("Volver")
-                    }
-                }
-            )
-        }
-    ) { innerPadding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
-            contentAlignment = Alignment.Center
-        ) {
-            when {
-                isLoading -> {
-                    CircularProgressIndicator()
-                }
+    Box(
+        modifier = modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        when {
+            isLoading -> {
+                CircularProgressIndicator()
+            }
 
-                error != null -> {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Text(
-                            text = error ?: "",
-                            color = MaterialTheme.colorScheme.error
-                        )
-                        Button(onClick = { viewModel.cargarHumanos() }) {
-                            Text("Reintentar")
-                        }
-                    }
-                }
-
-                humanos.isEmpty() -> {
+            error != null -> {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     Text(
-                        text = "No tienes humanos protegidos",
-                        modifier = Modifier.padding(16.dp)
+                        text = error ?: "",
+                        color = MaterialTheme.colorScheme.error
                     )
+                    Button(onClick = { viewModel.cargarHumanos() }) {
+                        Text("Reintentar")
+                    }
                 }
+            }
 
-                else -> {
-                    HumanosList(humanos = humanos)
-                }
+            humanos.isEmpty() -> {
+                Text(
+                    text = "No tienes humanos protegidos",
+                    modifier = Modifier.padding(16.dp)
+                )
+            }
+
+            else -> {
+                HumanosList(humanos = humanos)
             }
         }
     }
@@ -110,6 +84,18 @@ private fun HumanosList(humanos: List<Humano>) {
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        item {
+            Text(
+                text = "Humanos protegidos",
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.primaryContainer)
+                    .padding(16.dp)
+            )
+        }
+
         items(
             items = humanos,
             key = { it.id }

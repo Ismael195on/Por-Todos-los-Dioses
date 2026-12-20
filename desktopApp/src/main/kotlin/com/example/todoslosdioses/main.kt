@@ -1,17 +1,166 @@
-package com.example.todoslosdioses
+﻿package com.example.todoslosdioses
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import com.example.todoslosdioses.data.initFirebase
+import com.example.todoslosdioses.model.user.RolTipo
+import com.example.todoslosdioses.ui.screens.helpers.Sesion
 
 fun main() {
     initFirebase()
     application {
         Window(
             onCloseRequest = ::exitApplication,
-            title = "TodosLosDioses - Películas"
+            title = "Todos los dioses"
         ) {
-            App()
+            val usuario = Sesion.usuarioActual
+
+            App(
+                onExit = ::exitApplication,
+                topBar = { onVerAtributosClick, onVerHumanosClick, onVerPruebasClick, onCerrarSesion, onExit, onVolverClick ->
+                    if (usuario != null) {
+                        TopBarDesktop(
+                            onVerAtributosClick = onVerAtributosClick,
+                            onVerHumanosClick = onVerHumanosClick,
+                            onVerPruebasClick = onVerPruebasClick,
+                            onCerrarSesion = onCerrarSesion,
+                            onSalir = onExit,
+                            onVolverClick = onVolverClick
+                        )
+                    }
+                }
+            )
         }
+    }
+}
+
+@Composable
+private fun TopBarDesktop(
+    onVerAtributosClick: () -> Unit,
+    onVerHumanosClick: () -> Unit,
+    onVerPruebasClick: () -> Unit,
+    onCerrarSesion: () -> Unit,
+    onSalir: () -> Unit,
+    onVolverClick: (() -> Unit)?
+) {
+    val usuario = Sesion.usuarioActual
+    val esDios = usuario?.rol == RolTipo.DIOS
+    val esHumano = usuario?.rol == RolTipo.HUMANO
+    var accionesAbierto by remember { mutableStateOf(false) }
+    var opcionesAbierto by remember { mutableStateOf(false) }
+
+    Column {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "Todos los dioses",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary
+            )
+
+            Spacer(modifier = Modifier.width(20.dp))
+            Text(text = "|", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(modifier = Modifier.width(8.dp))
+
+            Box {
+                TextButton(onClick = { accionesAbierto = true }) {
+                    Text("Acciones ▾")
+                }
+                DropdownMenu(
+                    expanded = accionesAbierto,
+                    onDismissRequest = { accionesAbierto = false }
+                ) {
+                    if (esDios) {
+                        DropdownMenuItem(
+                            text = { Text("Ver mis atributos") },
+                            onClick = {
+                                accionesAbierto = false
+                                onVerAtributosClick()
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Ver humanos protegidos") },
+                            onClick = {
+                                accionesAbierto = false
+                                onVerHumanosClick()
+                            }
+                        )
+                    }
+
+                    if (esHumano) {
+                        DropdownMenuItem(
+                            text = { Text("Mis pruebas pendientes") },
+                            onClick = {
+                                accionesAbierto = false
+                                onVerPruebasClick()
+                            }
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.width(4.dp))
+
+            Box {
+                TextButton(onClick = { opcionesAbierto = true }) {
+                    Text("Opciones ▾")
+                }
+                DropdownMenu(
+                    expanded = opcionesAbierto,
+                    onDismissRequest = { opcionesAbierto = false }
+                ) {
+                    DropdownMenuItem(
+                        text = { Text("Cerrar sesión") },
+                        onClick = {
+                            opcionesAbierto = false
+                            onCerrarSesion()
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Salir") },
+                        onClick = {
+                            opcionesAbierto = false
+                            onSalir()
+                        }
+                    )
+                }
+            }
+
+            if (onVolverClick != null) {
+                TextButton(onClick = onVolverClick) {
+                    Text("Volver")
+                }
+                Spacer(modifier = Modifier.width(8.dp))
+            }
+
+        }
+        HorizontalDivider()
     }
 }
