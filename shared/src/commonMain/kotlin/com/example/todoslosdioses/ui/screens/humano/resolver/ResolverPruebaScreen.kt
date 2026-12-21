@@ -91,6 +91,11 @@ fun ResolverPruebaScreen(
                         activo = resultado == null && !guardando,
                         onIntentar = { resolverViewModel.resolverPuntual() }
                     )
+                    is OraculoEleccion -> ContenidoEleccion(
+                        prueba = pruebaActual,
+                        activo = resultado == null && !guardando,
+                        onElegir = { opcion -> resolverViewModel.resolverEleccion(opcion) }
+                    )
                     else -> Text("Este tipo de prueba todavía no se puede resolver")
                 }
 
