@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -88,7 +89,6 @@ fun AsignarPruebaScreen(
 
             else -> items(pruebas, key = { it.id }) { prueba ->
                 PruebaCard(
-                    //Desde aqui navegas a la pantalla de superar prueba
                     prueba = prueba,
                     onClick = { viewModel.asignarPruebas(asignar) }
                 )
@@ -114,12 +114,30 @@ private fun PruebaCard(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            PruebaInfo(prueba)
-            if (!sePuedeResolver) {
-                Text(
-                    text = "Próximamente",
-                    style = MaterialTheme.typography.bodySmall
-                )
+            Row() {
+                Column() {
+                    PruebaInfo(prueba)
+                    if (!sePuedeResolver) {
+                        Text(
+                            text = "Próximamente",
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                }
+                if (!sePuedeResolver) {
+                    Button(
+                        enabled = false,
+                        onClick = { onClick(asignacion) }
+                    ) {
+                        Text("Próximamente")
+                    }
+                } else {
+                    Button(
+                        onClick = { onClick(asignacion) }
+                    ) {
+                        Text("Asignar")
+                    }
+                }
             }
         }
     }

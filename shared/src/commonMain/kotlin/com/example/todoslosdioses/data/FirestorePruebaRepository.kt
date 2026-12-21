@@ -12,50 +12,60 @@ import com.example.todoslosdioses.model.prueba.resultado.toDocument
 import com.example.todoslosdioses.model.prueba.toDocument
 import com.example.todoslosdioses.model.prueba.toDomain
 import com.example.todoslosdioses.registrarLog
-import com.google.firebase.firestore.firestore
 import com.google.firebase.Firebase
+import com.google.firebase.firestore.firestore
+import com.google.firebase.firestore.toObject
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.tasks.await
 
 class FirestorePruebaRepository : PruebaRepository {
 
-    private val collection = Firebase.firestore.collection(Collections.PRUEBAS)
+    private val firestore = Firebase.firestore
+    private val collection = firestore.collection(Collections.PRUEBAS)
 
     override suspend fun createPrueba(prueba: PruebaBase): Result<PruebaBase> {
         return try {
-            collection.document().set(prueba.toDocument())
+            val docRef = if (prueba.id.isBlank()) collection.document() else collection.document(prueba.id)
+            docRef.set(prueba.toDocument()).await()
             Result.success(prueba)
-        } catch (e: kotlinx.coroutines.CancellationException) {
+        } catch (e: CancellationException) {
             throw e
         } catch (e: Throwable) {
-            registrarLog("FirestoreUserRepo", "Error en createUser: ${e.message}")
+            registrarLog("FirestorePruebaRepo", "Error en createPrueba: ${e.message}")
             Result.failure(e)
         }
     }
 
-    //pruebas/{id}/asignacion/{humanoId} en estado pendiente
+    // pruebas/{id}/asignacion/{humanoId} en estado pendiente
     override suspend fun getPruebasPendientes(humanoId: String): Result<List<PruebaBase>> {
         return try {
-            val snapshot = collection.get().result.documents
+            val snapshot = collection.get().await()
             val pendientes = mutableListOf<PruebaBase>()
 
-            for (doc in snapshot) {
+            for (doc in snapshot.documents) {
                 val asignacionDoc = collection.document(doc.id)
                     .collection(Collections.ASIGNACION)
                     .document(humanoId)
-                    .get().result
+                    .get()
+                    .await()
 
-                //Si no existe, esta prueba no está asignada a este humano
                 if (!asignacionDoc.exists()) continue
 
-                val asignacion = asignacionDoc.data
-                    .copy(humanoId = asignacionDoc.id)
-                    .toDomain()
+                val asignacion = asignacionDoc.toObject<AsignacionDocument>()
+                    ?.copy(humanoId = asignacionDoc.id)
+                    ?.toDomain()
+                    ?: continue
 
                 if (asignacion.estado == EstadoAsignacion.PENDIENTE) {
-                    pendientes.add(doc.data<PruebaDocument>().copy(id = doc.id).toDomain())
+                    val prueba = doc.toObject<PruebaDocument>()
+                        ?.copy(id = doc.id)
+                        ?.toDomain()
+                        ?: continue
+                    pendientes.add(prueba)
                 }
             }
             Result.success(pendientes)
-        } catch (e: kotlinx.coroutines.CancellationException) {
+        } catch (e: CancellationException) {
             throw e
         } catch (e: Throwable) {
             registrarLog("FirestorePruebaRepo", "Error en getPruebasPendientes: ${e.message}")
@@ -63,15 +73,19 @@ class FirestorePruebaRepository : PruebaRepository {
         }
     }
 
-    //Devuelve una prueba por su id
     override suspend fun getPrueba(pruebaId: String): Result<PruebaBase> {
         return try {
-            val doc = collection.document(pruebaId).get()
-            if (!doc.exists) {
+            val doc = collection.document(pruebaId).get().await()
+            if (!doc.exists()) {
                 return Result.failure(IllegalStateException("No existe la prueba '$pruebaId'"))
             }
-            Result.success(doc.data<PruebaDocument>().copy(id = doc.id).toDomain())
-        } catch (e: kotlinx.coroutines.CancellationException) {
+            val prueba = doc.toObject<PruebaDocument>()
+                ?.copy(id = doc.id)
+                ?.toDomain()
+                ?: return Result.failure(IllegalStateException("No se pudo deserializar la prueba '$pruebaId'"))
+
+            Result.success(prueba)
+        } catch (e: CancellationException) {
             throw e
         } catch (e: Throwable) {
             registrarLog("FirestorePruebaRepo", "Error en getPrueba: ${e.message}")
@@ -81,51 +95,59 @@ class FirestorePruebaRepository : PruebaRepository {
 
     override suspend fun getPruebaByDiosId(diosId: String): Result<List<PruebaBase>> {
         return try {
-            val doc = collection
-                .whereEquealTo("diosId", diosId)
-            if (!doc.exists) {
+            val snapshot = collection
+                .whereEqualTo("diosId", diosId)
+                .get()
+                .await()
+
+            if (snapshot.isEmpty) {
                 return Result.failure(IllegalStateException("No existen pruebas con el id: '$diosId'"))
             }
-            Result.success(doc.data<PruebaDocument>().copy(id = doc.id).toDomain())
-        } catch (e: kotlinx.coroutines.CancellationException) {
+
+            val pruebas = snapshot.documents.mapNotNull { doc ->
+                doc.toObject<PruebaDocument>()
+                    ?.copy(id = doc.id)
+                    ?.toDomain()
+            }
+            Result.success(pruebas)
+        } catch (e: CancellationException) {
             throw e
         } catch (e: Throwable) {
-            registrarLog("FirestorePruebaRepo", "Error en getPrueba: ${e.message}")
+            registrarLog("FirestorePruebaRepo", "Error en getPruebaByDiosId: ${e.message}")
             Result.failure(e)
         }
     }
 
-    override suspend fun createAsignacion(asignacion: Asignacion, pruebaId:String): Result<Asignacion> {
+    override suspend fun createAsignacion(asignacion: Asignacion, pruebaId: String): Result<Asignacion> {
         return try {
             collection.document(pruebaId)
                 .collection(Collections.ASIGNACION)
-                .document.set(asignacion.toDocument())
+                .document(asignacion.humanoId)
+                .set(asignacion.toDocument())
+                .await()
             Result.success(asignacion)
-        } catch (e: kotlinx.coroutines.CancellationException) {
+        } catch (e: CancellationException) {
             throw e
         } catch (e: Throwable) {
-            registrarLog("FirestoreUserRepo", "Error en createAsignacion: ${e.message}")
+            registrarLog("FirestorePruebaRepo", "Error en createAsignacion: ${e.message}")
             Result.failure(e)
         }
     }
 
-    //Guarda el resultado y marca la asignación como resuelta
+    // Guarda el resultado y marca la asignación como resuelta de forma atómica
     override suspend fun guardarResultado(pruebaId: String, resultado: Resultado): Result<Unit> {
         return try {
             val pruebaRef = collection.document(pruebaId)
+            val resultadoRef = pruebaRef.collection(Collections.RESULTADO).document(resultado.humanoId)
+            val asignacionRef = pruebaRef.collection(Collections.ASIGNACION).document(resultado.humanoId)
 
-            //pruebas/{id}/resultado/{humanoId} que es la ruta del doc
-            pruebaRef.collection(Collections.RESULTADO)
-                .document(resultado.humanoId)
-                .set(resultado.toDocument())
-
-            //cambiamos el campo estado de la asignación
-            pruebaRef.collection(Collections.ASIGNACION)
-                .document(resultado.humanoId)
-                .update("estado" to EstadoAsignacion.RESUELTA.firestoreValue)
+            firestore.runBatch { batch ->
+                batch.set(resultadoRef, resultado.toDocument())
+                batch.update(asignacionRef, "estado", EstadoAsignacion.RESUELTA.firestoreValue)
+            }.await()
 
             Result.success(Unit)
-        } catch (e: kotlinx.coroutines.CancellationException) {
+        } catch (e: CancellationException) {
             throw e
         } catch (e: Throwable) {
             registrarLog("FirestorePruebaRepo", "Error en guardarResultado: ${e.message}")

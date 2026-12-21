@@ -7,7 +7,6 @@ import com.example.todoslosdioses.data.PruebaRepository
 import com.example.todoslosdioses.model.prueba.PruebaBase
 import com.example.todoslosdioses.model.prueba.asignacion.Asignacion
 import com.example.todoslosdioses.model.user.characters.Dios
-import com.example.todoslosdioses.model.user.characters.Humano
 import com.example.todoslosdioses.registrarLog
 import com.example.todoslosdioses.ui.screens.helpers.Sesion
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -48,7 +47,7 @@ class AsignarPruebaViewModel: ViewModel() {
             _error.value = null
             registrarLog(TAG, "CARGAR: buscando pruebas pendientes de '$diosId'")
 
-            repository.getPruebasPendientes(diosId).fold(
+            repository.getPruebaByDiosId(diosId).fold(
                 onSuccess = { lista ->
                     registrarLog(TAG, "CARGAR: ${lista.size} pruebas pendientes")
                     _pruebas.value = lista
