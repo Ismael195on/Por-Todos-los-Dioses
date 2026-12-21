@@ -84,7 +84,7 @@ fun RegistroScreen(
 
         OutlinedTextField(
             value = nombre,
-            onValueChange = registroViewModel::onNombreChange,
+            onValueChange = {registroViewModel.onNombreChange(nombre)},
             label = { Text("Nombre de usuario") },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
@@ -100,7 +100,7 @@ fun RegistroScreen(
 
         OutlinedTextField(
             value = email,
-            onValueChange = registroViewModel::onEmailChange,
+            onValueChange = {registroViewModel.onEmailChange(email)},
             label = { Text("Email") },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
@@ -116,7 +116,7 @@ fun RegistroScreen(
 
         OutlinedTextField(
             value = pass,
-            onValueChange = registroViewModel::onPassChange,
+            onValueChange = {registroViewModel.onPassChange(pass)},
             label = { Text("Contraseña") },
             modifier = Modifier.fillMaxWidth(),
             visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
@@ -140,15 +140,19 @@ fun RegistroScreen(
         Spacer(modifier = Modifier.height(16.dp))
 
         Button(
-            onClick = registroViewModel::registrar,
+            onClick = {registroViewModel.registrar()},
             modifier = Modifier.fillMaxWidth(),
             enabled = !isSaving
         ) {
             Text(
                 //Cambiar el texto del boton, si esta intentando guardar un usuario
                 //el texto cambia a Registrando...
-                if (isSaving) {"Registrando..."}
-                else {"Registrarse"}
+                if (isSaving) {
+                    "Registrando..."
+                }
+                else {
+                    "Registrarse"
+                }
             )
         }
 
