@@ -30,7 +30,7 @@ fun App(
         onCerrarSesion: () -> Unit,
         onExit: () -> Unit,
         onVolverClick: (() -> Unit)?
-    ) -> Unit = { _, _, _, _, _, _, _, _ -> }
+    ) -> Unit = { _, _, _, _, _, _, _, _, _ -> }
 ) {
     val navController = rememberNavController()
 
