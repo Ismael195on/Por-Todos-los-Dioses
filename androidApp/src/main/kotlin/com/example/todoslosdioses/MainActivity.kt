@@ -78,6 +78,7 @@ fun AndroidApp(
     var onEditarFotoPerfilClick by remember { mutableStateOf({}) }
     var onCerrarSesion by remember { mutableStateOf({}) }
 
+
     val usuario = Sesion.usuarioActual
     val esDios = usuario?.rol == RolTipo.DIOS
     val esHumano = usuario?.rol == RolTipo.HUMANO
@@ -217,15 +218,15 @@ fun AndroidApp(
                     cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
                 }
             },
-            topBar = { atributos, humanos, destino, pruebas, asignarPrueba, crearPrueba, editarFotoPerfil, cerrarSesion, _, onVolverClick ->
-                onVerAtributosClick = atributos
-                onVerHumanosClick = humanos
-                onVerDestinoClick = destino
-                onVerPruebasClick = pruebas
-                onAsignarPruebaClick = asignarPrueba
-                onCrearPruebaClick = crearPrueba
-                onEditarFotoPerfilClick = editarFotoPerfil
-                onCerrarSesion = cerrarSesion
+            topBar = { actions ->
+                onVerAtributosClick = actions.onVerAtributosClick
+                onVerHumanosClick = actions.onVerHumanosClick
+                onVerDestinoClick = actions.onVerDestinoClick
+                onVerPruebasClick = actions.onVerPruebasClick
+                onAsignarPruebaClick = actions.onAsignarPruebaClick
+                onCrearPruebaClick = actions.onCrearPruebaClick
+                onEditarFotoPerfilClick = actions.onEditarFotoPerfilClick
+                onCerrarSesion = actions.onCerrarSesion
 
                 if (usuario != null) {
                     TopAppBar(
@@ -236,8 +237,8 @@ fun AndroidApp(
                             }
                         },
                         actions = {
-                            if (onVolverClick != null) {
-                                TextButton(onClick = onVolverClick) {
+                            actions.onVolverClick?.let { onVolver ->
+                                TextButton(onClick = onVolver) {
                                     Text("Volver")
                                 }
                             }
