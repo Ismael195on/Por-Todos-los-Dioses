@@ -52,20 +52,7 @@ fun main() {
                     }
                 },
                 onPickFromCamera = null,
-                topBar = { onVerAtributosClick, onVerHumanosClick, onVerPruebasClick,onVerDestinoClick, onCrearPruebaClick, onEditarFotoPerfilClick, onCerrarSesion, onExit, onVolverClick ->                    if (usuario != null) {
-                        TopBarDesktop(
-                            onVerAtributosClick = onVerAtributosClick,
-                            onVerHumanosClick = onVerHumanosClick,
-                            onVerPruebasClick = onVerPruebasClick,
-                            onVerDestinoClick = onVerDestinoClick,
-                            onCrearPruebaClick = onCrearPruebaClick,
-                            onCerrarSesion = onCerrarSesion,
-                            onEditarFotoPerfilClick = onEditarFotoPerfilClick,
-                            onSalir = onExit,
-                            onVolverClick = onVolverClick
-                        )
-                    }
-                }
+                topBar = { actions -> if (Sesion.usuarioActual != null) TopBarDesktop(actions = actions) }
             )
         }
     }
@@ -87,15 +74,7 @@ private fun pickImageFile(): File? {
 
 @Composable
 private fun TopBarDesktop(
-    onVerAtributosClick: () -> Unit,
-    onVerHumanosClick: () -> Unit,
-    onVerPruebasClick: () -> Unit,
-    onVerDestinoClick: () -> Unit,
-    onCrearPruebaClick: () -> Unit,
-    onEditarFotoPerfilClick: () -> Unit,
-    onCerrarSesion: () -> Unit,
-    onSalir: () -> Unit,
-    onVolverClick: (() -> Unit)?
+    actions: TopBarActions
 ) {
     val usuario = Sesion.usuarioActual
     val esDios = usuario?.rol == RolTipo.DIOS
@@ -134,21 +113,28 @@ private fun TopBarDesktop(
                             text = { Text("Ver mis atributos") },
                             onClick = {
                                 accionesAbierto = false
-                                onVerAtributosClick()
+                                actions.onVerAtributosClick()
                             }
                         )
                         DropdownMenuItem(
                             text = { Text("Ver humanos protegidos") },
                             onClick = {
                                 accionesAbierto = false
-                                onVerHumanosClick()
+                                actions.onVerHumanosClick()
                             }
                         )
                         DropdownMenuItem(
                             text = { Text("Crear Prueba") },
                             onClick = {
                                 accionesAbierto = false
-                                onCrearPruebaClick()
+                                actions.onCrearPruebaClick()
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Asignar Prueba") },
+                            onClick = {
+                                accionesAbierto = false
+                                actions.onAsignarPruebaClick()
                             }
                         )
                     }
@@ -158,14 +144,14 @@ private fun TopBarDesktop(
                             text = { Text("Mis pruebas pendientes") },
                             onClick = {
                                 accionesAbierto = false
-                                onVerPruebasClick()
+                                actions.onVerPruebasClick()
                             }
                         )
                         DropdownMenuItem(
                             text = { Text("Mi destino") },
                             onClick = {
                                 accionesAbierto = false
-                                onVerDestinoClick()
+                                actions.onVerDestinoClick()
                             }
                         )
                     }
@@ -186,33 +172,33 @@ private fun TopBarDesktop(
                         text = { Text("Editar foto de perfil") },
                         onClick = {
                             opcionesAbierto = false
-                            onEditarFotoPerfilClick()
+                            actions.onEditarFotoPerfilClick()
                         }
                     )
                     DropdownMenuItem(
                         text = { Text("Cerrar sesión") },
                         onClick = {
                             opcionesAbierto = false
-                            onCerrarSesion()
+                            actions.onCerrarSesion()
                         }
                     )
                     DropdownMenuItem(
                         text = { Text("Salir") },
                         onClick = {
                             opcionesAbierto = false
-                            onSalir()
+                            actions.onExit()
                         }
                     )
                 }
             }
 
+            val onVolverClick = actions.onVolverClick
             if (onVolverClick != null) {
                 TextButton(onClick = onVolverClick) {
                     Text("Volver")
                 }
                 Spacer(modifier = Modifier.width(8.dp))
             }
-
         }
         HorizontalDivider()
     }

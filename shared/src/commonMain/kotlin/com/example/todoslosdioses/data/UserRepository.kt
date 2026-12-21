@@ -15,6 +15,9 @@ interface UserRepository {
     suspend fun getUser(id: String): Result<UserBase>
     //Recoger Humano (usuario normal)
     suspend fun getHumano(id: String): Result<Humano>
+
+    // Humano aleatorio
+    suspend fun getRandomHumano(): Result<Humano?> // temp '?'
     //Cambiar el destino del humano
     suspend fun actualizarDestino(humanoId: String, destino: Double): Result<Unit>
     //Recoger humanos protegidos por un dios

@@ -12,6 +12,7 @@ import com.example.todoslosdioses.ui.screens.dios.editarAtributos.EditarAtributo
 import com.example.todoslosdioses.ui.screens.helpers.Sesion
 import com.example.todoslosdioses.ui.screens.humano.destino.MiDestinoScreen
 import com.example.todoslosdioses.ui.screens.humano.pruebas.PruebasPendientesScreen
+import com.example.todoslosdioses.ui.screens.humano.pruebas.asignar.AsignarPruebaScreen
 import com.example.todoslosdioses.ui.screens.listaHumanos.HumanosListScreen
 import com.example.todoslosdioses.ui.screens.login.LoginScreen
 import com.example.todoslosdioses.ui.screens.main.MainScreen
@@ -28,6 +29,7 @@ object Destinations {
     const val DIOS_ATRIBUTOS = "diosAtributos"
     const val CREAR_PRUEBA = "crearPrueba"
     const val RESOLVER_PRUEBA = "resolverPrueba"
+    const val ASIGNAR_PRUEBA = "asignarPrueba"
     const val CLOUDINARY = "cloudinary"
     const val MI_DESTINO = "miDestino"
 
@@ -85,6 +87,11 @@ fun AppNavHost(
         }
         composable(Destinations.RESOLVER_PRUEBA) {
             ResolverPruebaScreen(
+                onVolver = { navController.popBackStack() }
+            )
+        }
+        composable(Destinations.ASIGNAR_PRUEBA) {
+            AsignarPruebaScreen(
                 onVolver = { navController.popBackStack() }
             )
         }

@@ -74,8 +74,10 @@ fun AndroidApp(
     var onVerPruebasClick by remember { mutableStateOf({}) }
     var onVerDestinoClick by remember { mutableStateOf({}) }
     var onCrearPruebaClick by remember { mutableStateOf({}) }
+    var onAsignarPruebaClick by remember { mutableStateOf({}) }
     var onEditarFotoPerfilClick by remember { mutableStateOf({}) }
     var onCerrarSesion by remember { mutableStateOf({}) }
+
 
     val usuario = Sesion.usuarioActual
     val esDios = usuario?.rol == RolTipo.DIOS
@@ -142,6 +144,14 @@ fun AndroidApp(
                             }
                         )
                         NavigationDrawerItem(
+                            label = { Text("Asignar prueba") },
+                            selected = false,
+                            onClick = {
+                                onAsignarPruebaClick()
+                                scope.launch { drawerState.close() }
+                            }
+                        )
+                        NavigationDrawerItem(
                             label = { Text("Crear pruebas") },
                             selected = false,
                             onClick = {
@@ -192,6 +202,7 @@ fun AndroidApp(
             }
         }
     ) {
+
         App(
             onExit = onExit,
             cloudinaryViewModel = cloudinaryViewModel,
@@ -207,14 +218,15 @@ fun AndroidApp(
                     cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
                 }
             },
-            topBar = { atributos, humanos, pruebas, destino, crearPrueba, editarFotoPerfil, cerrarSesion, _, onVolverClick ->
-                onVerAtributosClick = atributos
-                onVerHumanosClick = humanos
-                onVerPruebasClick = pruebas
-                onVerDestinoClick = destino
-                onCrearPruebaClick = crearPrueba
-                onEditarFotoPerfilClick = editarFotoPerfil
-                onCerrarSesion = cerrarSesion
+            topBar = { actions ->
+                onVerAtributosClick = actions.onVerAtributosClick
+                onVerHumanosClick = actions.onVerHumanosClick
+                onVerDestinoClick = actions.onVerDestinoClick
+                onVerPruebasClick = actions.onVerPruebasClick
+                onAsignarPruebaClick = actions.onAsignarPruebaClick
+                onCrearPruebaClick = actions.onCrearPruebaClick
+                onEditarFotoPerfilClick = actions.onEditarFotoPerfilClick
+                onCerrarSesion = actions.onCerrarSesion
 
                 if (usuario != null) {
                     TopAppBar(
@@ -225,8 +237,8 @@ fun AndroidApp(
                             }
                         },
                         actions = {
-                            if (onVolverClick != null) {
-                                TextButton(onClick = onVolverClick) {
+                            actions.onVolverClick?.let { onVolver ->
+                                TextButton(onClick = onVolver) {
                                     Text("Volver")
                                 }
                             }
