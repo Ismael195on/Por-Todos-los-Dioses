@@ -51,8 +51,6 @@ fun MainScreen(
     val humano = Sesion.usuarioActual as? Humano
     val protectorId = humano?.diosProtectorId
 
-    var dios = getDios(diosId = protectorId.toString())
-
     LaunchedEffect(Unit) {
         viewModel.cargarFotoActual()
     }
