@@ -11,6 +11,7 @@ import com.example.todoslosdioses.ui.screens.humano.pruebas.PruebasPendientesScr
 import com.example.todoslosdioses.ui.screens.listaHumanos.HumanosListScreen
 import com.example.todoslosdioses.ui.screens.login.LoginScreen
 import com.example.todoslosdioses.ui.screens.main.MainScreen
+import com.example.todoslosdioses.ui.screens.purebas.create.CreatePruebasScreen
 import com.example.todoslosdioses.ui.screens.registro.RegistroScreen
 
 object Destinations {
@@ -20,6 +21,7 @@ object Destinations {
     const val PRUEBAS_PENDIENTES = "pruebasPendientes"
     const val HUMANOS_LIST = "humanosList"
     const val DIOS_ATRIBUTOS = "diosAtributos"
+    const val CREAR_PRUEBA = "crearPrueba"
 }
 
 @Composable
@@ -61,6 +63,11 @@ fun AppNavHost(
         }
         composable(Destinations.DIOS_ATRIBUTOS) {
             EditarAtributosDiosScreen()
+        }
+        composable(Destinations.CREAR_PRUEBA) {
+            CreatePruebasScreen(
+                onVolverClick = { navController.popBackStack() }
+            )
         }
     }
 }
