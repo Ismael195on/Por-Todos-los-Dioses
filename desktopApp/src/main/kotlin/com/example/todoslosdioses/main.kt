@@ -52,15 +52,15 @@ fun main() {
                     }
                 },
                 onPickFromCamera = null,
-                topBar = { onVerAtributosClick, onVerHumanosClick, onVerPruebasClick, onCrearPruebaClick, onEditarFotoPerfilClick, onCerrarSesion, onExit, onVolverClick ->
-                    if (usuario != null) {
+                topBar = { onVerAtributosClick, onVerHumanosClick, onVerPruebasClick,onVerDestinoClick, onCrearPruebaClick, onEditarFotoPerfilClick, onCerrarSesion, onExit, onVolverClick ->                    if (usuario != null) {
                         TopBarDesktop(
                             onVerAtributosClick = onVerAtributosClick,
                             onVerHumanosClick = onVerHumanosClick,
                             onVerPruebasClick = onVerPruebasClick,
+                            onVerDestinoClick = onVerDestinoClick,
                             onCrearPruebaClick = onCrearPruebaClick,
-                            onEditarFotoPerfilClick = onEditarFotoPerfilClick,
                             onCerrarSesion = onCerrarSesion,
+                            onEditarFotoPerfilClick = onEditarFotoPerfilClick,
                             onSalir = onExit,
                             onVolverClick = onVolverClick
                         )
@@ -90,6 +90,7 @@ private fun TopBarDesktop(
     onVerAtributosClick: () -> Unit,
     onVerHumanosClick: () -> Unit,
     onVerPruebasClick: () -> Unit,
+    onVerDestinoClick: () -> Unit,
     onCrearPruebaClick: () -> Unit,
     onEditarFotoPerfilClick: () -> Unit,
     onCerrarSesion: () -> Unit,
@@ -158,6 +159,13 @@ private fun TopBarDesktop(
                             onClick = {
                                 accionesAbierto = false
                                 onVerPruebasClick()
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Mi destino") },
+                            onClick = {
+                                accionesAbierto = false
+                                onVerDestinoClick()
                             }
                         )
                     }

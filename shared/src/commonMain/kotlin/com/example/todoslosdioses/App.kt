@@ -24,6 +24,7 @@ fun App(
         onVerAtributosClick: () -> Unit,
         onVerHumanosClick: () -> Unit,
         onVerPruebasClick: () -> Unit,
+        onVerDestinoClick: () -> Unit,
         onCrearPruebaClick: () -> Unit,
         onEditarFotoPerfilClick: () -> Unit,
         onCerrarSesion: () -> Unit,
@@ -46,6 +47,7 @@ fun App(
                     { navController.navigate(Destinations.DIOS_ATRIBUTOS) },
                     { navController.navigate(Destinations.HUMANOS_LIST) },
                     { navController.navigate(Destinations.PRUEBAS_PENDIENTES) },
+                    { navController.navigate (Destinations.MI_DESTINO)},
                     { navController.navigate(Destinations.CREAR_PRUEBA)},
                     { navController.navigate(Destinations.CLOUDINARY) },
                     {

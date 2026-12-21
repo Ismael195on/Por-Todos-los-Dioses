@@ -10,6 +10,7 @@ import com.example.todoslosdioses.ui.screens.cloudinary.CloudinaryScreen
 import com.example.todoslosdioses.ui.screens.cloudinary.CloudinaryViewModel
 import com.example.todoslosdioses.ui.screens.dios.editarAtributos.EditarAtributosDiosScreen
 import com.example.todoslosdioses.ui.screens.helpers.Sesion
+import com.example.todoslosdioses.ui.screens.humano.destino.MiDestinoScreen
 import com.example.todoslosdioses.ui.screens.humano.pruebas.PruebasPendientesScreen
 import com.example.todoslosdioses.ui.screens.listaHumanos.HumanosListScreen
 import com.example.todoslosdioses.ui.screens.login.LoginScreen
@@ -28,6 +29,8 @@ object Destinations {
     const val CREAR_PRUEBA = "crearPrueba"
     const val RESOLVER_PRUEBA = "resolverPrueba"
     const val CLOUDINARY = "cloudinary"
+    const val MI_DESTINO = "miDestino"
+
 }
 
 @Composable
@@ -36,8 +39,8 @@ fun AppNavHost(
     navController: NavHostController = rememberNavController(),
     cloudinaryViewModel: CloudinaryViewModel? = null,
     onPickFromGallery: () -> Unit = {},
-    onPickFromCamera: (() -> Unit)? = null
-) {
+    onPickFromCamera: (() -> Unit)? = null)
+{
     NavHost(
         navController = navController,
         startDestination = Destinations.REGISTRO,
@@ -85,6 +88,7 @@ fun AppNavHost(
                 onVolver = { navController.popBackStack() }
             )
         }
+
         composable(Destinations.CLOUDINARY) {
             // tuve que crear el viewmodel en MainActivity.kt (androidAPP)
             //y main.kt (desktopAPP) pq asi lo hizo fernando
@@ -102,5 +106,11 @@ fun AppNavHost(
                 )
             }
         }
+
+        composable(Destinations.MI_DESTINO) {
+            MiDestinoScreen()
+        }
     }
+
 }
+

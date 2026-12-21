@@ -72,6 +72,7 @@ fun AndroidApp(
     var onVerAtributosClick by remember { mutableStateOf({}) }
     var onVerHumanosClick by remember { mutableStateOf({}) }
     var onVerPruebasClick by remember { mutableStateOf({}) }
+    var onVerDestinoClick by remember { mutableStateOf({}) }
     var onCrearPruebaClick by remember { mutableStateOf({}) }
     var onEditarFotoPerfilClick by remember { mutableStateOf({}) }
     var onCerrarSesion by remember { mutableStateOf({}) }
@@ -159,6 +160,14 @@ fun AndroidApp(
                                 scope.launch { drawerState.close() }
                             }
                         )
+                        NavigationDrawerItem(
+                            label = { Text("Mi destino") },
+                            selected = false,
+                            onClick = {
+                                onVerDestinoClick()
+                                scope.launch { drawerState.close() }
+                            }
+                        )
                     }
 
                     if (usuario != null) {
@@ -198,12 +207,12 @@ fun AndroidApp(
                     cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
                 }
             },
-            topBar = { atributos, humanos, pruebas, crearPrueba, editarFotoPerfil, cerrarSesion, _, onVolverClick ->
+            topBar = { atributos, humanos, pruebas, crearPrueba,destino, editarFotoPerfil, cerrarSesion, _, onVolverClick ->
                 onVerAtributosClick = atributos
                 onVerHumanosClick = humanos
                 onVerPruebasClick = pruebas
+                onVerDestinoClick = destino
                 onCrearPruebaClick = crearPrueba
-                onEditarFotoPerfilClick = editarFotoPerfil
                 onCerrarSesion = cerrarSesion
 
                 if (usuario != null) {
@@ -227,3 +236,4 @@ fun AndroidApp(
         )
     }
 }
+
