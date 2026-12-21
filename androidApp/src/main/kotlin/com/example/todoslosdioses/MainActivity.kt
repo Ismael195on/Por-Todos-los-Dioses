@@ -207,12 +207,13 @@ fun AndroidApp(
                     cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
                 }
             },
-            topBar = { atributos, humanos, pruebas, crearPrueba,destino, editarFotoPerfil, cerrarSesion, _, onVolverClick ->
+            topBar = { atributos, humanos, pruebas, destino, crearPrueba, editarFotoPerfil, cerrarSesion, _, onVolverClick ->
                 onVerAtributosClick = atributos
                 onVerHumanosClick = humanos
                 onVerPruebasClick = pruebas
                 onVerDestinoClick = destino
                 onCrearPruebaClick = crearPrueba
+                onEditarFotoPerfilClick = editarFotoPerfil
                 onCerrarSesion = cerrarSesion
 
                 if (usuario != null) {
