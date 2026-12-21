@@ -45,7 +45,7 @@ fun main() {
                             onVerAtributosClick = onVerAtributosClick,
                             onVerHumanosClick = onVerHumanosClick,
                             onVerPruebasClick = onVerPruebasClick,
-                            onCrearPruebasClick = onCrearPruebaClick,
+                            onCrearPruebaClick = onCrearPruebaClick,
                             onCerrarSesion = onCerrarSesion,
                             onSalir = onExit,
                             onVolverClick = onVolverClick
@@ -62,7 +62,7 @@ private fun TopBarDesktop(
     onVerAtributosClick: () -> Unit,
     onVerHumanosClick: () -> Unit,
     onVerPruebasClick: () -> Unit,
-    onCrearPruebaClick: () -> Unit = {},
+    onCrearPruebaClick: () -> Unit,
     onCerrarSesion: () -> Unit,
     onSalir: () -> Unit,
     onVolverClick: (() -> Unit)?
