@@ -56,6 +56,7 @@ fun AndroidApp(onExit: () -> Unit = {}) {
     var onVerAtributosClick by remember { mutableStateOf({}) }
     var onVerHumanosClick by remember { mutableStateOf({}) }
     var onVerPruebasClick by remember { mutableStateOf({}) }
+    var onCrearPruebaClick by remember { mutableStateOf({}) }
     var onCerrarSesion by remember { mutableStateOf({}) }
 
     val usuario = Sesion.usuarioActual
@@ -130,10 +131,11 @@ fun AndroidApp(onExit: () -> Unit = {}) {
     ) {
         App(
             onExit = onExit,
-            topBar = { atributos, humanos, pruebas, cerrarSesion, _, onVolverClick ->
+            topBar = { atributos, humanos, pruebas, crearPrueba, cerrarSesion, _, onVolverClick ->
                 onVerAtributosClick = atributos
                 onVerHumanosClick = humanos
                 onVerPruebasClick = pruebas
+                onCrearPruebaClick = crearPrueba
                 onCerrarSesion = cerrarSesion
 
                 if (usuario != null) {
