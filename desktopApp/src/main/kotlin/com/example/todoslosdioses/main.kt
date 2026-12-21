@@ -52,9 +52,7 @@ fun main() {
                     }
                 },
                 onPickFromCamera = null,
-                topBar = { actions ->
-                    TopBarDesktop(actions = actions)
-                }
+                topBar = { actions -> if (Sesion.usuarioActual != null) TopBarDesktop(actions = actions) }
             )
         }
     }
