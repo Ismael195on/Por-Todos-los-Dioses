@@ -31,12 +31,14 @@ import com.example.todoslosdioses.ui.screens.humano.pruebas.PruebaInfo
 import com.example.todoslosdioses.ui.util.texto
 import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.example.todoslosdioses.logic.OraculoEleccionLogica
 import com.example.todoslosdioses.model.prueba.tipo.OraculoEleccion
+import com.example.todoslosdioses.model.prueba.tipo.OraculoLibre
 
 @Composable
 fun ResolverPruebaScreen(
@@ -95,6 +97,10 @@ fun ResolverPruebaScreen(
                         prueba = pruebaActual,
                         activo = resultado == null && !guardando,
                         onElegir = { opcion -> resolverViewModel.resolverEleccion(opcion) }
+                    )
+                    is OraculoLibre -> ContenidoLibre(
+                        activo = resultado == null && !guardando,
+                        onResponder = {texto -> resolverViewModel.resolverLibre(texto)}
                     )
                     else -> Text("Este tipo de prueba todavía no se puede resolver")
                 }
@@ -190,6 +196,37 @@ private fun ContenidoEleccion(
             ) {
                 Text("Elegir")
             }
+        }
+    }
+}
+
+@Composable
+private fun ContenidoLibre(
+    activo: Boolean,
+    onResponder: (String) -> Unit
+) {
+    //Lo que escribe es solo estado de la UI, por eso va en remember y no en el ViewModel
+    var respuesta by remember { mutableStateOf("") }
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            text = "Los dioses buscan ciertas palabras en tu respuesta",
+            style = MaterialTheme.typography.bodySmall
+        )
+        OutlinedTextField(
+            value = respuesta,
+            onValueChange = { respuesta = it },
+            label = { Text("Tu respuesta") },
+            enabled = activo,
+            minLines = 3,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Button(
+            onClick = { onResponder(respuesta) },
+            enabled = activo && respuesta.isNotBlank(),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Responder")
         }
     }
 }
