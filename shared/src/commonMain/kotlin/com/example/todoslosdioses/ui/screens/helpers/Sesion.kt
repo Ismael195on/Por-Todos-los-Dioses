@@ -12,6 +12,13 @@ object Sesion {
     //pq si lo hago como una variable normal, no se actualiza y se queda como null
     var usuarioActual: UserBase? by mutableStateOf(null)
 
+    //Cuando se inicia sesion o se registra el gmail queda guardado
+    //para ahorrar llamadas a la base de datos
+    //así al cambiar la contraseña no necesitamos llamar a otras funciones
+    //y nos sirve con venir a Sesion
+    var emailActual: String? by mutableStateOf(null)
+
     //Añado a la sesion la prueba seleccionada, para moverte desde las pruebas pendientes a la pantalla de hacer las pruebas
     var pruebaSeleccionada: PruebaBase? by mutableStateOf(null)
 }
+

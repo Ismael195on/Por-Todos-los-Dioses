@@ -116,6 +116,7 @@ class LoginViewModel() : ViewModel() {
             }
             _usuario.value = usuarioCargado
             Sesion.usuarioActual = usuarioCargado
+            Sesion.emailActual = authUser.email
 
             registrarLog(TAG, "INICIAR SESION: login correcto para uid='${authUser.localId}'")
             _pass.value = ""

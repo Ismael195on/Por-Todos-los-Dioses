@@ -25,14 +25,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
-import com.example.todoslosdioses.model.Atributo
 import com.example.todoslosdioses.model.user.RolTipo
-import com.example.todoslosdioses.model.user.characters.Humano
 import com.example.todoslosdioses.ui.screens.helpers.Sesion
 
 @Composable
 fun MainScreen(
     viewModel: MainViewModel = viewModel { MainViewModel() },
+    onCambiarPassClick: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val usuario = Sesion.usuarioActual
@@ -106,7 +105,7 @@ fun MainScreen(
                         fontWeight = FontWeight.Bold
                     )
 
-                    if (usuario.rol != RolTipo.DIOS){
+                    if (usuario.rol != RolTipo.DIOS) {
                         Spacer(modifier = Modifier.height(16.dp))
 
                         val nombreDios = diosProtector?.name ?: "Sin dios protector"
@@ -126,7 +125,7 @@ fun MainScreen(
 
                     Spacer(modifier = Modifier.height(16.dp))
 
-                    Button(onClick = { }) {
+                    Button(onClick = onCambiarPassClick) {
                         Text("Cambiar contraseña")
                     }
                 }

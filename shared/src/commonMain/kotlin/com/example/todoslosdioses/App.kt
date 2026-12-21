@@ -22,6 +22,7 @@ data class TopBarActions(
     val onAsignarPruebaClick: () -> Unit = {},
     val onCrearPruebaClick: () -> Unit = {},
     val onEditarFotoPerfilClick: () -> Unit = {},
+    val onCambiarPassClick: () -> Unit = {},
     val onCerrarSesion: () -> Unit = {},
     val onExit: () -> Unit = {},
     val onVolverClick: (() -> Unit)? = null
@@ -47,8 +48,10 @@ fun App(
         onAsignarPruebaClick = { navController.navigate(Destinations.ASIGNAR_PRUEBA) },
         onCrearPruebaClick = { navController.navigate(Destinations.CREAR_PRUEBA) },
         onEditarFotoPerfilClick = { navController.navigate(Destinations.CLOUDINARY) },
+        onCambiarPassClick = { navController.navigate(Destinations.CAMBIAR_PASS) },
         onCerrarSesion = {
             Sesion.usuarioActual = null
+            Sesion.emailActual = null
             navController.navigate(Destinations.REGISTRO) {
                 popUpTo(0) { inclusive = true }
             }

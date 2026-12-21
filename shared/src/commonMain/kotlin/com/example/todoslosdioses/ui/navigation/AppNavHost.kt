@@ -19,6 +19,7 @@ import com.example.todoslosdioses.ui.screens.main.MainScreen
 import com.example.todoslosdioses.ui.screens.purebas.create.CreatePruebasScreen
 import com.example.todoslosdioses.ui.screens.registro.RegistroScreen
 import com.example.todoslosdioses.ui.screens.humano.resolver.ResolverPruebaScreen
+import com.example.todoslosdioses.ui.screens.cambiarPass.CambiarPassScreen
 
 object Destinations {
     const val REGISTRO = "registro"
@@ -32,6 +33,7 @@ object Destinations {
     const val ASIGNAR_PRUEBA = "asignarPrueba"
     const val CLOUDINARY = "cloudinary"
     const val MI_DESTINO = "miDestino"
+    const val CAMBIAR_PASS = "cambiarPass"
 
 }
 
@@ -65,7 +67,9 @@ fun AppNavHost(
             )
         }
         composable(Destinations.MAIN) {
-            MainScreen()
+            MainScreen(
+                onCambiarPassClick = { navController.navigate(Destinations.CAMBIAR_PASS) }
+            )
         }
         composable(Destinations.PRUEBAS_PENDIENTES) {
             PruebasPendientesScreen(
@@ -112,6 +116,10 @@ fun AppNavHost(
                     onPickFromCamera = onPickFromCamera
                 )
             }
+        }
+
+        composable(Destinations.CAMBIAR_PASS) {
+            CambiarPassScreen()
         }
 
         composable(Destinations.MI_DESTINO) {

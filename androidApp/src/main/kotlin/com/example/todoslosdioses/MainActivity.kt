@@ -1,4 +1,4 @@
-package com.example.todoslosdioses
+﻿package com.example.todoslosdioses
 
 import android.Manifest
 import android.content.pm.PackageManager
@@ -76,6 +76,7 @@ fun AndroidApp(
     var onCrearPruebaClick by remember { mutableStateOf({}) }
     var onAsignarPruebaClick by remember { mutableStateOf({}) }
     var onEditarFotoPerfilClick by remember { mutableStateOf({}) }
+    var onCambiarPassClick by remember { mutableStateOf({}) }
     var onCerrarSesion by remember { mutableStateOf({}) }
 
 
@@ -190,6 +191,14 @@ fun AndroidApp(
                             }
                         )
                         NavigationDrawerItem(
+                            label = { Text("Cambiar contraseña") },
+                            selected = false,
+                            onClick = {
+                                onCambiarPassClick()
+                                scope.launch { drawerState.close() }
+                            }
+                        )
+                        NavigationDrawerItem(
                             label = { Text("Cerrar sesión") },
                             selected = false,
                             onClick = {
@@ -226,6 +235,7 @@ fun AndroidApp(
                 onAsignarPruebaClick = actions.onAsignarPruebaClick
                 onCrearPruebaClick = actions.onCrearPruebaClick
                 onEditarFotoPerfilClick = actions.onEditarFotoPerfilClick
+                onCambiarPassClick = actions.onCambiarPassClick
                 onCerrarSesion = actions.onCerrarSesion
 
                 if (usuario != null) {
