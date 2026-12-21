@@ -7,6 +7,7 @@ import com.example.todoslosdioses.model.user.characters.Humano
 import com.example.todoslosdioses.registrarLog
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.firestore.firestore
+import kotlinx.coroutines.CancellationException
 import kotlin.getOrElse
 
 private const val USERS_COLLECTION = Collections.USUARIOS
@@ -67,6 +68,26 @@ class FirestoreUserRepository : UserRepository {
             Result.success(user)
         } else {
             Result.failure(IllegalStateException("El usuario '$id' no es un humano"))
+        }
+    }
+
+    // Devuelve un humano aleatorio; si no hay ninguno en Firestore, devuelve un humano por defecto
+    override suspend fun getRandomHumano(): Result<Humano?> {
+        return try {
+            val snapshot = collection.get()
+            val humanos = snapshot.documents
+                .mapNotNull { doc ->
+                    runCatching { doc.data<UserDocument>().copy(id = doc.id).toDomain() }.getOrNull()
+                }
+                .filterIsInstance<Humano>()
+
+            val seleccionado = humanos.randomOrNull()  // crearHumanoPorDefecto()
+            Result.success(seleccionado)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            registrarLog("FirestoreUserRepo", "Error en getRandomHumano: ${e.message}")
+            Result.failure(e)
         }
     }
 

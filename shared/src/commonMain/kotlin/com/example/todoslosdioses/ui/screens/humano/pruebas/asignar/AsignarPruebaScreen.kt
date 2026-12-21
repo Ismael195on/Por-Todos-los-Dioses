@@ -90,7 +90,7 @@ fun AsignarPruebaScreen(
             else -> items(pruebas, key = { it.id }) { prueba ->
                 PruebaCard(
                     prueba = prueba,
-                    onClick = { viewModel.asignarPruebas(asignar) }
+                    onClick = { asignacion, pruebaId -> viewModel.asignarPruebas(asignacion, pruebaId) }
                 )
             }
         }
@@ -100,13 +100,13 @@ fun AsignarPruebaScreen(
 @Composable
 private fun PruebaCard(
     prueba: PruebaBase,
-    onClick: (Asignacion) -> Unit
+    onClick: (Asignacion, String) -> Unit
 ) {
     val sePuedeResolver = prueba is PruebaPuntual
     val asignacion = Asignacion()
 
     Card(
-        onClick = { onClick(asignacion) },
+        onClick = { onClick(asignacion, prueba.id) },
         enabled = sePuedeResolver,
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -127,13 +127,13 @@ private fun PruebaCard(
                 if (!sePuedeResolver) {
                     Button(
                         enabled = false,
-                        onClick = { onClick(asignacion) }
+                        onClick = { onClick(asignacion, prueba.id) }
                     ) {
                         Text("Próximamente")
                     }
                 } else {
                     Button(
-                        onClick = { onClick(asignacion) }
+                        onClick = { onClick(asignacion, prueba.id) }
                     ) {
                         Text("Asignar")
                     }

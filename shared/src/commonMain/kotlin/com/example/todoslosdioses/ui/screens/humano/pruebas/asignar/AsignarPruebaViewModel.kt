@@ -3,7 +3,9 @@ package com.example.todoslosdioses.ui.screens.humano.pruebas.asignar
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.todoslosdioses.data.FirestorePruebaRepository
+import com.example.todoslosdioses.data.FirestoreUserRepository
 import com.example.todoslosdioses.data.PruebaRepository
+import com.example.todoslosdioses.data.UserRepository
 import com.example.todoslosdioses.model.prueba.PruebaBase
 import com.example.todoslosdioses.model.prueba.asignacion.Asignacion
 import com.example.todoslosdioses.model.user.characters.Dios
@@ -21,6 +23,7 @@ class AsignarPruebaViewModel: ViewModel() {
     }
 
     private val repository: PruebaRepository = FirestorePruebaRepository()
+    private val userRepository: UserRepository = FirestoreUserRepository()
 
     private val _pruebas = MutableStateFlow<List<PruebaBase>>(emptyList())
     val pruebas: StateFlow<List<PruebaBase>> = _pruebas.asStateFlow()
@@ -61,15 +64,45 @@ class AsignarPruebaViewModel: ViewModel() {
         }
     }
 
-    fun asignarPruebas(asignar: Asignacion) {
+    fun asignarPruebas(asignacion: Asignacion, pruebaId: String) {
         val dios = Sesion.usuarioActual as? Dios
         if (dios == null) {
-            registrarLog(TAG, "CARGAR: no hay un humano en la sesión")
-            _error.value = "No se ha podido identificar al humano"
+            registrarLog(TAG, "ASIGNAR: no hay un Dios en la sesión")
+            _error.value = "No se ha podido identificar al usuario"
             _isLoading.value = false
             return
         }
-        val diosId = dios.id
 
+        viewModelScope.launch {
+            _isLoading.value = true
+            _error.value = null
+            registrarLog(TAG, "ASIGNAR: buscando pruebas pendientes de '${dios.id}'")
+
+            try {
+                val humanoResult = userRepository.getRandomHumano()
+                val humano = humanoResult.getOrNull()
+                if (humano == null) {
+                    val msg = humanoResult.exceptionOrNull()?.message ?: "sin resultado"
+                    registrarLog(TAG, "ASIGNAR: no se encontró humano ($msg)")
+                    _error.value = "No se ha podido asignar la prueba. Inténtalo de nuevo"
+                    return@launch
+                }
+
+                registrarLog(TAG, "ASIGNAR: asignando a '${humano.id}'")
+                val asignacionActualizada = asignacion.copy(humanoId = humano.id)
+
+                repository.createAsignacion(asignacionActualizada, pruebaId)
+                    .onSuccess {
+                        registrarLog("Asignacion", "OK: ${asignacionActualizada.humanoId}")
+                    }
+                    .onFailure { throwable ->
+                        registrarLog(TAG, "ASIGNAR: error: ${throwable.message}")
+                        _error.value = "No se ha podido asignar la prueba. Inténtalo de nuevo"
+                    }
+            } finally {
+                _isLoading.value = false
+            }
+        }
     }
+
 }

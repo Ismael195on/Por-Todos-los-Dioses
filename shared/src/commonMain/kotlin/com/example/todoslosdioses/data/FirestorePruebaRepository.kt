@@ -119,12 +119,26 @@ class FirestorePruebaRepository : PruebaRepository {
     }
 
     override suspend fun createAsignacion(asignacion: Asignacion, pruebaId: String): Result<Asignacion> {
+        if (pruebaId.isBlank()) {
+            val error = IllegalArgumentException("pruebaId no puede estar vacío")
+            registrarLog("FirestorePruebaRepo", "Error en createAsignacion: ${error.message}")
+            return Result.failure(error)
+        }
+
+        registrarLog("FirestorePruebaRepo", "Error en createAsignacion: ${asignacion}")
+        if (asignacion.humanoId.isBlank()) {
+            val error = IllegalArgumentException("asignacion.humanoId no puede estar vacío")
+            registrarLog("FirestorePruebaRepo", "Error en createAsignacion: ${error.message}")
+            return Result.failure(error)
+        }
+
         return try {
             collection.document(pruebaId)
                 .collection(Collections.ASIGNACION)
                 .document(asignacion.humanoId)
                 .set(asignacion.toDocument())
                 .await()
+
             Result.success(asignacion)
         } catch (e: CancellationException) {
             throw e
@@ -133,6 +147,7 @@ class FirestorePruebaRepository : PruebaRepository {
             Result.failure(e)
         }
     }
+
 
     // Guarda el resultado y marca la asignación como resuelta de forma atómica
     override suspend fun guardarResultado(pruebaId: String, resultado: Resultado): Result<Unit> {
