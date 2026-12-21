@@ -8,15 +8,17 @@ import com.example.todoslosdioses.data.PruebaRepository
 import com.example.todoslosdioses.data.UserRepository
 import com.example.todoslosdioses.model.prueba.PruebaBase
 import com.example.todoslosdioses.model.prueba.asignacion.Asignacion
+import com.example.todoslosdioses.model.prueba.tipo.PruebaPuntual
 import com.example.todoslosdioses.model.user.characters.Dios
 import com.example.todoslosdioses.registrarLog
 import com.example.todoslosdioses.ui.screens.helpers.Sesion
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class AsignarPruebaViewModel: ViewModel() {
+class AsignarPruebaViewModel : ViewModel() {
 
     companion object {
         private const val TAG = "TodosLosDioses-AsignarPruebas-ViewModel"
@@ -28,7 +30,12 @@ class AsignarPruebaViewModel: ViewModel() {
     private val _pruebas = MutableStateFlow<List<PruebaBase>>(emptyList())
     val pruebas: StateFlow<List<PruebaBase>> = _pruebas.asStateFlow()
 
-    //Empieza en true para que no se vea "no hay pruebas" antes de cargar
+    private val _modoSeleccion = MutableStateFlow(false)
+    val modoSeleccion: StateFlow<Boolean> = _modoSeleccion.asStateFlow()
+
+    private val _seleccionadas = MutableStateFlow<Set<String>>(emptySet())
+    val seleccionadas: StateFlow<Set<String>> = _seleccionadas.asStateFlow()
+
     private val _isLoading = MutableStateFlow(true)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
 
@@ -38,8 +45,8 @@ class AsignarPruebaViewModel: ViewModel() {
     fun cargarPruebas() {
         val dios = Sesion.usuarioActual as? Dios
         if (dios == null) {
-            registrarLog(TAG, "CARGAR: no hay un humano en la sesión")
-            _error.value = "No se ha podido identificar al humano"
+            registrarLog(TAG, "CARGAR: no hay un Dios en la sesión")
+            _error.value = "No se ha podido identificar al usuario"
             _isLoading.value = false
             return
         }
@@ -54,6 +61,8 @@ class AsignarPruebaViewModel: ViewModel() {
                 onSuccess = { lista ->
                     registrarLog(TAG, "CARGAR: ${lista.size} pruebas pendientes")
                     _pruebas.value = lista
+                    val validIds = lista.filterIsInstance<PruebaPuntual>().map { it.id }.toSet()
+                    _seleccionadas.update { it.intersect(validIds) }
                 },
                 onFailure = { throwable ->
                     registrarLog(TAG, "CARGAR: error: ${throwable.message}")
@@ -64,7 +73,45 @@ class AsignarPruebaViewModel: ViewModel() {
         }
     }
 
+    fun alternarModoSeleccion() {
+        val nuevoEstado = !_modoSeleccion.value
+        _modoSeleccion.value = nuevoEstado
+        if (!nuevoEstado) {
+            _seleccionadas.value = emptySet()
+        }
+    }
+
+    fun toggleSeleccion(pruebaId: String) {
+        if (!_modoSeleccion.value) return
+        val esValida = _pruebas.value.any { it.id == pruebaId && it is PruebaPuntual }
+        if (!esValida) return
+
+        _seleccionadas.update { actual ->
+            if (pruebaId in actual) actual - pruebaId else actual + pruebaId
+        }
+    }
+
+    fun limpiarSeleccion() {
+        _seleccionadas.value = emptySet()
+    }
+
     fun asignarPruebas(asignacion: Asignacion, pruebaId: String) {
+        val idsAAsignar = if (pruebaId in _seleccionadas.value) {
+            _seleccionadas.value.toList()
+        } else {
+            listOf(pruebaId)
+        }
+        asignarListaPruebas(asignacion, idsAAsignar)
+    }
+
+    fun asignarSeleccionadas(asignacion: Asignacion = Asignacion()) {
+        val ids = _seleccionadas.value.toList()
+        if (ids.isEmpty()) return
+
+        asignarListaPruebas(asignacion, ids)
+    }
+
+    private fun asignarListaPruebas(asignacionBase: Asignacion, pruebaIds: List<String>) {
         val dios = Sesion.usuarioActual as? Dios
         if (dios == null) {
             registrarLog(TAG, "ASIGNAR: no hay un Dios en la sesión")
@@ -76,33 +123,45 @@ class AsignarPruebaViewModel: ViewModel() {
         viewModelScope.launch {
             _isLoading.value = true
             _error.value = null
-            registrarLog(TAG, "ASIGNAR: buscando pruebas pendientes de '${dios.id}'")
 
             try {
-                val humanoResult = userRepository.getRandomHumano()
-                val humano = humanoResult.getOrNull()
-                if (humano == null) {
-                    val msg = humanoResult.exceptionOrNull()?.message ?: "sin resultado"
-                    registrarLog(TAG, "ASIGNAR: no se encontró humano ($msg)")
-                    _error.value = "No se ha podido asignar la prueba. Inténtalo de nuevo"
-                    return@launch
+                var huboError = false
+                val asignadasOk = mutableSetOf<String>()
+
+                for (pruebaId in pruebaIds) {
+                    val humanoResult = userRepository.getRandomHumano()
+                    val humano = humanoResult.getOrNull()
+                    if (humano == null) {
+                        val msg = humanoResult.exceptionOrNull()?.message ?: "sin resultado"
+                        registrarLog(TAG, "ASIGNAR: no se encontró humano para '$pruebaId' ($msg)")
+                        huboError = true
+                        continue
+                    }
+
+                    val asignacionActualizada = asignacionBase.copy(humanoId = humano.id)
+                    repository.createAsignacion(asignacionActualizada, pruebaId)
+                        .onSuccess {
+                            registrarLog("Asignacion", "OK: $pruebaId -> ${asignacionActualizada.humanoId}")
+                            asignadasOk.add(pruebaId)
+                        }
+                        .onFailure { throwable ->
+                            registrarLog(TAG, "ASIGNAR: error en '$pruebaId': ${throwable.message}")
+                            huboError = true
+                        }
                 }
 
-                registrarLog(TAG, "ASIGNAR: asignando a '${humano.id}'")
-                val asignacionActualizada = asignacion.copy(humanoId = humano.id)
+                _seleccionadas.update { it - asignadasOk }
 
-                repository.createAsignacion(asignacionActualizada, pruebaId)
-                    .onSuccess {
-                        registrarLog("Asignacion", "OK: ${asignacionActualizada.humanoId}")
-                    }
-                    .onFailure { throwable ->
-                        registrarLog(TAG, "ASIGNAR: error: ${throwable.message}")
-                        _error.value = "No se ha podido asignar la prueba. Inténtalo de nuevo"
-                    }
+                if (_seleccionadas.value.isEmpty()) {
+                    _modoSeleccion.value = false
+                }
+
+                if (huboError) {
+                    _error.value = "No se han podido asignar todas las pruebas. Inténtalo de nuevo"
+                }
             } finally {
                 _isLoading.value = false
             }
         }
     }
-
 }

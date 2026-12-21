@@ -13,8 +13,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -36,36 +38,62 @@ fun AsignarPruebaScreen(
     modifier: Modifier = Modifier
 ) {
     val pruebas by viewModel.pruebas.collectAsState()
+    val modoSeleccion by viewModel.modoSeleccion.collectAsState()
+    val seleccionadas by viewModel.seleccionadas.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
     val error by viewModel.error.collectAsState()
-
-    val asignar = Asignacion()
 
     LaunchedEffect(Unit) {
         viewModel.cargarPruebas()
     }
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            Text(
-                text = "Pruebas sin asignar",
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.primary,
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(MaterialTheme.colorScheme.primaryContainer)
-                    .padding(16.dp)
-            )
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = if (modoSeleccion) {
+                        "Seleccionadas: ${seleccionadas.size}"
+                    } else {
+                        "Pruebas sin asignar"
+                    },
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.weight(1f)
+                )
+
+                if (modoSeleccion && seleccionadas.isNotEmpty()) {
+                    Button(
+                        onClick = { viewModel.asignarSeleccionadas() }
+                    ) {
+                        Text("Asignar")
+                    }
+                }
+
+                OutlinedButton(
+                    onClick = { viewModel.alternarModoSeleccion() }
+                ) {
+                    Text(if (modoSeleccion) "Cancelar" else "Seleccionar")
+                }
+            }
         }
 
         when {
             isLoading -> item {
                 Box(
-                    modifier = Modifier.fillMaxWidth().padding(24.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(24.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     CircularProgressIndicator()
@@ -83,14 +111,21 @@ fun AsignarPruebaScreen(
                     }
                 }
             }
+
             pruebas.isEmpty() -> item {
                 Text("Los dioses no te han asignado ninguna prueba")
             }
 
             else -> items(pruebas, key = { it.id }) { prueba ->
+                val estaSeleccionada = prueba.id in seleccionadas
                 PruebaCard(
                     prueba = prueba,
-                    onClick = { asignacion, pruebaId -> viewModel.asignarPruebas(asignacion, pruebaId) }
+                    modoSeleccion = modoSeleccion,
+                    seleccionada = estaSeleccionada,
+                    onToggleSeleccion = { viewModel.toggleSeleccion(prueba.id) },
+                    onAsignar = { asignacion, pruebaId ->
+                        viewModel.asignarPruebas(asignacion, pruebaId)
+                    }
                 )
             }
         }
@@ -100,43 +135,62 @@ fun AsignarPruebaScreen(
 @Composable
 private fun PruebaCard(
     prueba: PruebaBase,
-    onClick: (Asignacion, String) -> Unit
+    modoSeleccion: Boolean,
+    seleccionada: Boolean,
+    onToggleSeleccion: () -> Unit,
+    onAsignar: (Asignacion, String) -> Unit
 ) {
     val sePuedeResolver = prueba is PruebaPuntual
     val asignacion = Asignacion()
 
     Card(
-        onClick = { onClick(asignacion, prueba.id) },
-        enabled = sePuedeResolver,
+        onClick = {
+            if (sePuedeResolver && modoSeleccion) {
+                onToggleSeleccion()
+            }
+        },
+        enabled = sePuedeResolver && modoSeleccion,
         modifier = Modifier.fillMaxWidth()
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Row() {
-                Column() {
-                    PruebaInfo(prueba)
-                    if (!sePuedeResolver) {
-                        Text(
-                            text = "Próximamente",
-                            style = MaterialTheme.typography.bodySmall
-                        )
-                    }
-                }
+            if (modoSeleccion && sePuedeResolver) {
+                Checkbox(
+                    checked = seleccionada,
+                    onCheckedChange = { onToggleSeleccion() }
+                )
+            }
+
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                PruebaInfo(prueba)
                 if (!sePuedeResolver) {
-                    Button(
-                        enabled = false,
-                        onClick = { onClick(asignacion, prueba.id) }
-                    ) {
-                        Text("Próximamente")
-                    }
-                } else {
-                    Button(
-                        onClick = { onClick(asignacion, prueba.id) }
-                    ) {
-                        Text("Asignar")
-                    }
+                    Text(
+                        text = "Próximamente",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            }
+
+            if (!sePuedeResolver) {
+                Button(
+                    enabled = false,
+                    onClick = {}
+                ) {
+                    Text("Próximamente")
+                }
+            } else if (!modoSeleccion) {
+                Button(
+                    onClick = { onAsignar(asignacion, prueba.id) }
+                ) {
+                    Text("Asignar")
                 }
             }
         }
