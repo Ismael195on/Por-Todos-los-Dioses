@@ -91,6 +91,24 @@ class FirestoreUserRepository : UserRepository {
         }
     }
 
+    // Devuelve todos los humanos guardados en Firestore
+    override suspend fun getAllHumanos(): Result<List<Humano>> {
+        return try {
+            val snapshot = collection.get()
+            val humanos = snapshot.documents
+                .mapNotNull { doc ->
+                    runCatching { doc.data<UserDocument>().copy(id = doc.id).toDomain() }.getOrNull()
+                }
+                .filterIsInstance<Humano>()
+            Result.success(humanos)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            registrarLog("FirestoreUserRepo", "Error en getAllHumanos: ${e.message}")
+            Result.failure(e)
+        }
+    }
+
     //Actualiza solo el campo destinoNeto del humano
     override suspend fun actualizarDestino(humanoId: String, destino: Double): Result<Unit> {
         return try {
@@ -163,5 +181,4 @@ class FirestoreUserRepository : UserRepository {
             Result.failure(e)
         }
     }
-
 }

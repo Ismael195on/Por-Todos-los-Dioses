@@ -111,6 +111,22 @@ class AsignarPruebaViewModel : ViewModel() {
         asignarListaPruebas(asignacion, ids)
     }
 
+    fun asignarPruebaATodosLosHumanos(asignacion: Asignacion, pruebaId: String) {
+        val idsAAsignar = if (pruebaId in _seleccionadas.value) {
+            _seleccionadas.value.toList()
+        } else {
+            listOf(pruebaId)
+        }
+        asignarListaPruebasATodosLosHumanos(asignacion, idsAAsignar)
+    }
+
+    fun asignarSeleccionadasATodosLosHumanos(asignacion: Asignacion = Asignacion()) {
+        val ids = _seleccionadas.value.toList()
+        if (ids.isEmpty()) return
+
+        asignarListaPruebasATodosLosHumanos(asignacion, ids)
+    }
+
     private fun asignarListaPruebas(asignacionBase: Asignacion, pruebaIds: List<String>) {
         val dios = Sesion.usuarioActual as? Dios
         if (dios == null) {
@@ -158,6 +174,74 @@ class AsignarPruebaViewModel : ViewModel() {
 
                 if (huboError) {
                     _error.value = "No se han podido asignar todas las pruebas. Inténtalo de nuevo"
+                }
+            } finally {
+                _isLoading.value = false
+            }
+        }
+    }
+
+    private fun asignarListaPruebasATodosLosHumanos(
+        asignacionBase: Asignacion,
+        pruebaIds: List<String>
+    ) {
+        val dios = Sesion.usuarioActual as? Dios
+        if (dios == null) {
+            registrarLog(TAG, "ASIGNAR TODOS: no hay un Dios en la sesión")
+            _error.value = "No se ha podido identificar al usuario"
+            _isLoading.value = false
+            return
+        }
+
+        viewModelScope.launch {
+            _isLoading.value = true
+            _error.value = null
+
+            try {
+                val humanosResult = userRepository.getAllHumanos()
+                val humanos = humanosResult.getOrNull()
+                if (humanos.isNullOrEmpty()) {
+                    val msg = humanosResult.exceptionOrNull()?.message ?: "lista vacía"
+                    registrarLog(TAG, "ASIGNAR TODOS: no se obtuvieron humanos ($msg)")
+                    _error.value = "No se han encontrado humanos para asignar las pruebas"
+                    return@launch
+                }
+
+                var huboError = false
+                val asignadasOk = mutableSetOf<String>()
+
+                for (pruebaId in pruebaIds) {
+                    var errorEnEstaPrueba = false
+
+                    for (humano in humanos) {
+                        val asignacionActualizada = asignacionBase.copy(humanoId = humano.id)
+                        repository.createAsignacion(asignacionActualizada, pruebaId)
+                            .onSuccess {
+                                registrarLog("Asignacion", "OK (todos): $pruebaId -> ${humano.id}")
+                            }
+                            .onFailure { throwable ->
+                                registrarLog(
+                                    TAG,
+                                    "ASIGNAR TODOS: error en '$pruebaId' para '${humano.id}': ${throwable.message}"
+                                )
+                                errorEnEstaPrueba = true
+                                huboError = true
+                            }
+                    }
+
+                    if (!errorEnEstaPrueba) {
+                        asignadasOk.add(pruebaId)
+                    }
+                }
+
+                _seleccionadas.update { it - asignadasOk }
+
+                if (_seleccionadas.value.isEmpty()) {
+                    _modoSeleccion.value = false
+                }
+
+                if (huboError) {
+                    _error.value = "No se han podido asignar todas las pruebas a todos los humanos"
                 }
             } finally {
                 _isLoading.value = false

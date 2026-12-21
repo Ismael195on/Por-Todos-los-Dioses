@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -53,37 +54,54 @@ fun AsignarPruebaScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            Row(
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(MaterialTheme.colorScheme.primaryContainer)
                     .padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text(
-                    text = if (modoSeleccion) {
-                        "Seleccionadas: ${seleccionadas.size}"
-                    } else {
-                        "Pruebas sin asignar"
-                    },
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.weight(1f)
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = if (modoSeleccion) {
+                            "Seleccionadas: ${seleccionadas.size}"
+                        } else {
+                            "Pruebas sin asignar"
+                        },
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.weight(1f)
+                    )
 
-                if (modoSeleccion && seleccionadas.isNotEmpty()) {
-                    Button(
-                        onClick = { viewModel.asignarSeleccionadas() }
+                    OutlinedButton(
+                        onClick = { viewModel.alternarModoSeleccion() }
                     ) {
-                        Text("Asignar")
+                        Text(if (modoSeleccion) "Cancelar" else "Seleccionar")
                     }
                 }
 
-                OutlinedButton(
-                    onClick = { viewModel.alternarModoSeleccion() }
-                ) {
-                    Text(if (modoSeleccion) "Cancelar" else "Seleccionar")
+                if (modoSeleccion && seleccionadas.isNotEmpty()) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Button(
+                            onClick = { viewModel.asignarSeleccionadas() },
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text("Asignar")
+                        }
+                        OutlinedButton(
+                            onClick = { viewModel.asignarSeleccionadasATodosLosHumanos() },
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text("A todos")
+                        }
+                    }
                 }
             }
         }
@@ -125,6 +143,9 @@ fun AsignarPruebaScreen(
                     onToggleSeleccion = { viewModel.toggleSeleccion(prueba.id) },
                     onAsignar = { asignacion, pruebaId ->
                         viewModel.asignarPruebas(asignacion, pruebaId)
+                    },
+                    onAsignarATodos = { asignacion, pruebaId ->
+                        viewModel.asignarPruebaATodosLosHumanos(asignacion, pruebaId)
                     }
                 )
             }
@@ -138,10 +159,11 @@ private fun PruebaCard(
     modoSeleccion: Boolean,
     seleccionada: Boolean,
     onToggleSeleccion: () -> Unit,
-    onAsignar: (Asignacion, String) -> Unit
+    onAsignar: (Asignacion, String) -> Unit,
+    onAsignarATodos: (Asignacion, String) -> Unit
 ) {
     val sePuedeResolver = prueba is PruebaPuntual
-    val asignacion = Asignacion()
+    val asignacion = remember(prueba.id) { Asignacion() }
 
     Card(
         onClick = {
@@ -152,45 +174,63 @@ private fun PruebaCard(
         enabled = sePuedeResolver && modoSeleccion,
         modifier = Modifier.fillMaxWidth()
     ) {
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            if (modoSeleccion && sePuedeResolver) {
-                Checkbox(
-                    checked = seleccionada,
-                    onCheckedChange = { onToggleSeleccion() }
-                )
-            }
-
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                PruebaInfo(prueba)
-                if (!sePuedeResolver) {
-                    Text(
-                        text = "Próximamente",
-                        style = MaterialTheme.typography.bodySmall
+                if (modoSeleccion && sePuedeResolver) {
+                    Checkbox(
+                        checked = seleccionada,
+                        onCheckedChange = { onToggleSeleccion() }
                     )
+                }
+
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    PruebaInfo(prueba)
+                    if (!sePuedeResolver) {
+                        Text(
+                            text = "Próximamente",
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
                 }
             }
 
             if (!sePuedeResolver) {
                 Button(
                     enabled = false,
-                    onClick = {}
+                    onClick = {},
+                    modifier = Modifier.fillMaxWidth()
                 ) {
                     Text("Próximamente")
                 }
             } else if (!modoSeleccion) {
-                Button(
-                    onClick = { onAsignar(asignacion, prueba.id) }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text("Asignar")
+                    Button(
+                        onClick = { onAsignar(asignacion, prueba.id) },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text("Asignar")
+                    }
+                    OutlinedButton(
+                        onClick = { onAsignarATodos(asignacion, prueba.id) },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text("Todos")
+                    }
                 }
             }
         }
