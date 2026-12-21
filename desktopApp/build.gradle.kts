@@ -1,4 +1,4 @@
-import org.jetbrains.compose.desktop.application.dsl.TargetFormat
+﻿import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -22,6 +22,7 @@ dependencies {
     implementation(project(":shared"))
 
     implementation(libs.compose.ui)
+    implementation(libs.compose.material3)
     implementation(libs.kotlinx.coroutinesSwing)
 
     implementation(libs.compose.uiToolingPreview)
@@ -38,3 +39,4 @@ compose.desktop {
         }
     }
 }
+

@@ -1,5 +1,6 @@
-package com.example.todoslosdioses.ui.screens.dios.editarAtributos
+﻿package com.example.todoslosdioses.ui.screens.dios.editarAtributos
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,15 +16,11 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -33,14 +30,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.todoslosdioses.model.user.Caracteristicas
 import com.example.todoslosdioses.model.Atributo
+import com.example.todoslosdioses.model.user.Caracteristicas
 
 @Composable
 fun EditarAtributosDiosScreen(
-    onVolverClick: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: EditarAtributosDiosViewModel = viewModel{ EditarAtributosDiosViewModel() }
+    viewModel: EditarAtributosDiosViewModel = viewModel { EditarAtributosDiosViewModel() }
 ) {
     val caracteristicas by viewModel.caracteristicas.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
@@ -50,58 +46,38 @@ fun EditarAtributosDiosScreen(
         viewModel.cargarAtributos()
     }
 
-    Scaffold(
-        modifier = modifier,
-        topBar = {
-            CenterAlignedTopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    titleContentColor = MaterialTheme.colorScheme.primary,
-                ),
-                title = { Text("Editar Atributos") },
-                actions = {
-                    TextButton(onClick = onVolverClick) {
-                        Text("Volver")
-                    }
-                }
-            )
-        }
-    ) { innerPadding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
-            contentAlignment = Alignment.Center
-        ) {
-            when {
-                isLoading -> {
-                    CircularProgressIndicator()
-                }
+    Box(
+        modifier = modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        when {
+            isLoading -> {
+                CircularProgressIndicator()
+            }
 
-                error != null -> {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Text(
-                            text = error ?: "",
-                            color = MaterialTheme.colorScheme.error
-                        )
-                        Button(onClick = { viewModel.cargarAtributos() }) {
-                            Text("Reintentar")
-                        }
-                    }
-                }
-
-                else -> {
-                    CaracteristicasList(
-                        caracteristicas,
-                        onCambiarValor = { atributo, nuevoValor ->
-                            viewModel.updateAtributo(atributo, nuevoValor)
-                        }
+            error != null -> {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = error ?: "",
+                        color = MaterialTheme.colorScheme.error
                     )
+                    Button(onClick = { viewModel.cargarAtributos() }) {
+                        Text("Reintentar")
+                    }
                 }
+            }
+
+            else -> {
+                CaracteristicasList(
+                    caracteristicas,
+                    onCambiarValor = { atributo, nuevoValor ->
+                        viewModel.updateAtributo(atributo, nuevoValor)
+                    }
+                )
             }
         }
     }
@@ -122,6 +98,18 @@ private fun CaracteristicasList(
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        item {
+            Text(
+                text = "Editar Atributos",
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.primaryContainer)
+                    .padding(16.dp)
+            )
+        }
+
         items(
             items = entries,
             key = { (atributo, _) -> atributo.name }

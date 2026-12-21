@@ -1,4 +1,4 @@
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+﻿import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.androidApplication)
@@ -13,6 +13,8 @@ kotlin {
 }
 dependencies {
     implementation(project(":shared"))
+    implementation(libs.androidx.material3)
+    implementation(libs.compose.material3)
 
     implementation(libs.androidx.activity.compose)
 
@@ -57,3 +59,4 @@ android {
         compose = true
     }
 }
+
