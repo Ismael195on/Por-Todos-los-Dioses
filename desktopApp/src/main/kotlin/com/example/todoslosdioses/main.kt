@@ -39,13 +39,14 @@ fun main() {
 
             App(
                 onExit = ::exitApplication,
-                topBar = { onVerAtributosClick, onVerHumanosClick, onVerPruebasClick, onCrearPruebaClick, onCerrarSesion, onExit, onVolverClick ->
+                topBar = { onVerAtributosClick, onVerHumanosClick, onVerPruebasClick, onAsignarPruebaClick, onCrearPruebaClick, onCerrarSesion, onExit, onVolverClick ->
                     if (usuario != null) {
                         TopBarDesktop(
                             onVerAtributosClick = onVerAtributosClick,
                             onVerHumanosClick = onVerHumanosClick,
                             onVerPruebasClick = onVerPruebasClick,
                             onCrearPruebaClick = onCrearPruebaClick,
+                            onAsignarPruebaClick = onAsignarPruebaClick,
                             onCerrarSesion = onCerrarSesion,
                             onSalir = onExit,
                             onVolverClick = onVolverClick
@@ -63,6 +64,7 @@ private fun TopBarDesktop(
     onVerHumanosClick: () -> Unit,
     onVerPruebasClick: () -> Unit,
     onCrearPruebaClick: () -> Unit,
+    onAsignarPruebaClick: () -> Unit,
     onCerrarSesion: () -> Unit,
     onSalir: () -> Unit,
     onVolverClick: (() -> Unit)?
@@ -119,6 +121,13 @@ private fun TopBarDesktop(
                             onClick = {
                                 accionesAbierto = false
                                 onCrearPruebaClick()
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Asignar Prueba") },
+                            onClick = {
+                                accionesAbierto = false
+                                onAsignarPruebaClick()
                             }
                         )
                     }

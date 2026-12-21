@@ -2,17 +2,18 @@ package com.example.todoslosdioses.data
 
 import com.example.todoslosdioses.model.prueba.PruebaBase
 import com.example.todoslosdioses.model.prueba.PruebaDocument
+import com.example.todoslosdioses.model.prueba.asignacion.Asignacion
 import com.example.todoslosdioses.model.prueba.asignacion.AsignacionDocument
 import com.example.todoslosdioses.model.prueba.asignacion.EstadoAsignacion
+import com.example.todoslosdioses.model.prueba.asignacion.toDocument
 import com.example.todoslosdioses.model.prueba.asignacion.toDomain
 import com.example.todoslosdioses.model.prueba.resultado.Resultado
 import com.example.todoslosdioses.model.prueba.resultado.toDocument
 import com.example.todoslosdioses.model.prueba.toDocument
 import com.example.todoslosdioses.model.prueba.toDomain
-import com.example.todoslosdioses.model.user.toDocument
 import com.example.todoslosdioses.registrarLog
-import dev.gitlive.firebase.Firebase
-import dev.gitlive.firebase.firestore.firestore
+import com.google.firebase.firestore.firestore
+import com.google.firebase.Firebase
 
 class FirestorePruebaRepository : PruebaRepository {
 
@@ -20,7 +21,7 @@ class FirestorePruebaRepository : PruebaRepository {
 
     override suspend fun createPrueba(prueba: PruebaBase): Result<PruebaBase> {
         return try {
-            collection.document.set(prueba.toDocument())
+            collection.document().set(prueba.toDocument())
             Result.success(prueba)
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
@@ -33,19 +34,19 @@ class FirestorePruebaRepository : PruebaRepository {
     //pruebas/{id}/asignacion/{humanoId} en estado pendiente
     override suspend fun getPruebasPendientes(humanoId: String): Result<List<PruebaBase>> {
         return try {
-            val snapshot = collection.get()
+            val snapshot = collection.get().result.documents
             val pendientes = mutableListOf<PruebaBase>()
 
-            for (doc in snapshot.documents) {
+            for (doc in snapshot) {
                 val asignacionDoc = collection.document(doc.id)
                     .collection(Collections.ASIGNACION)
                     .document(humanoId)
-                    .get()
+                    .get().result
 
                 //Si no existe, esta prueba no está asignada a este humano
-                if (!asignacionDoc.exists) continue
+                if (!asignacionDoc.exists()) continue
 
-                val asignacion = asignacionDoc.data<AsignacionDocument>()
+                val asignacion = asignacionDoc.data
                     .copy(humanoId = asignacionDoc.id)
                     .toDomain()
 
@@ -74,6 +75,36 @@ class FirestorePruebaRepository : PruebaRepository {
             throw e
         } catch (e: Throwable) {
             registrarLog("FirestorePruebaRepo", "Error en getPrueba: ${e.message}")
+            Result.failure(e)
+        }
+    }
+
+    override suspend fun getPruebaByDiosId(diosId: String): Result<List<PruebaBase>> {
+        return try {
+            val doc = collection
+                .whereEquealTo("diosId", diosId)
+            if (!doc.exists) {
+                return Result.failure(IllegalStateException("No existen pruebas con el id: '$diosId'"))
+            }
+            Result.success(doc.data<PruebaDocument>().copy(id = doc.id).toDomain())
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            registrarLog("FirestorePruebaRepo", "Error en getPrueba: ${e.message}")
+            Result.failure(e)
+        }
+    }
+
+    override suspend fun createAsignacion(asignacion: Asignacion, pruebaId:String): Result<Asignacion> {
+        return try {
+            collection.document(pruebaId)
+                .collection(Collections.ASIGNACION)
+                .document.set(asignacion.toDocument())
+            Result.success(asignacion)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            registrarLog("FirestoreUserRepo", "Error en createAsignacion: ${e.message}")
             Result.failure(e)
         }
     }

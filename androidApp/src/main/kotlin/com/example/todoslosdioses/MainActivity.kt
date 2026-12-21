@@ -57,6 +57,7 @@ fun AndroidApp(onExit: () -> Unit = {}) {
     var onVerHumanosClick by remember { mutableStateOf({}) }
     var onVerPruebasClick by remember { mutableStateOf({}) }
     var onCrearPruebaClick by remember { mutableStateOf({}) }
+    var onAsignarPruebaClick by remember { mutableStateOf({}) }
     var onCerrarSesion by remember { mutableStateOf({}) }
 
     val usuario = Sesion.usuarioActual
@@ -102,6 +103,14 @@ fun AndroidApp(onExit: () -> Unit = {}) {
                                 scope.launch { drawerState.close() }
                             }
                         )
+                        NavigationDrawerItem(
+                            label = { Text("Asignar prueba") },
+                            selected = false,
+                            onClick = {
+                                onAsignarPruebaClick()
+                                scope.launch { drawerState.close() }
+                            }
+                        )
                     }
 
                     if (esHumano) {
@@ -131,11 +140,12 @@ fun AndroidApp(onExit: () -> Unit = {}) {
     ) {
         App(
             onExit = onExit,
-            topBar = { atributos, humanos, pruebas, crearPrueba, cerrarSesion, _, onVolverClick ->
+            topBar = { atributos, humanos, pruebas, crearPrueba, asignarPrueba, cerrarSesion, _, onVolverClick ->
                 onVerAtributosClick = atributos
                 onVerHumanosClick = humanos
                 onVerPruebasClick = pruebas
                 onCrearPruebaClick = crearPrueba
+                onAsignarPruebaClick = asignarPrueba
                 onCerrarSesion = cerrarSesion
 
                 if (usuario != null) {
