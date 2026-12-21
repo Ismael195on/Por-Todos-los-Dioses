@@ -1,4 +1,4 @@
-﻿package com.example.todoslosdioses.ui.navigation
+package com.example.todoslosdioses.ui.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -6,6 +6,8 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.todoslosdioses.ui.screens.cloudinary.CloudinaryScreen
+import com.example.todoslosdioses.ui.screens.cloudinary.CloudinaryViewModel
 import com.example.todoslosdioses.ui.screens.dios.editarAtributos.EditarAtributosDiosScreen
 import com.example.todoslosdioses.ui.screens.helpers.Sesion
 import com.example.todoslosdioses.ui.screens.humano.pruebas.PruebasPendientesScreen
@@ -25,12 +27,16 @@ object Destinations {
     const val DIOS_ATRIBUTOS = "diosAtributos"
     const val CREAR_PRUEBA = "crearPrueba"
     const val RESOLVER_PRUEBA = "resolverPrueba"
+    const val CLOUDINARY = "cloudinary"
 }
 
 @Composable
 fun AppNavHost(
     modifier: Modifier = Modifier,
-    navController: NavHostController = rememberNavController()
+    navController: NavHostController = rememberNavController(),
+    cloudinaryViewModel: CloudinaryViewModel? = null,
+    onPickFromGallery: () -> Unit = {},
+    onPickFromCamera: (() -> Unit)? = null
 ) {
     NavHost(
         navController = navController,
@@ -78,6 +84,20 @@ fun AppNavHost(
             ResolverPruebaScreen(
                 onVolver = { navController.popBackStack() }
             )
+        }
+        composable(Destinations.CLOUDINARY) {
+            if (cloudinaryViewModel != null) {
+                CloudinaryScreen(
+                    viewModel = cloudinaryViewModel,
+                    onPickFromGallery = onPickFromGallery,
+                    onPickFromCamera = onPickFromCamera
+                )
+            } else {
+                CloudinaryScreen(
+                    onPickFromGallery = onPickFromGallery,
+                    onPickFromCamera = onPickFromCamera
+                )
+            }
         }
     }
 }

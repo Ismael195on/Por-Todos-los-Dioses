@@ -1,4 +1,4 @@
-﻿package com.example.todoslosdioses.ui.screens.login
+package com.example.todoslosdioses.ui.screens.login
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
