@@ -1,4 +1,4 @@
-﻿package com.example.todoslosdioses
+package com.example.todoslosdioses
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,7 +26,12 @@ import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import com.example.todoslosdioses.data.initFirebase
 import com.example.todoslosdioses.model.user.RolTipo
+import com.example.todoslosdioses.ui.screens.cloudinary.CloudinaryViewModel
 import com.example.todoslosdioses.ui.screens.helpers.Sesion
+import java.awt.FileDialog
+import java.awt.Frame
+import java.io.File
+import java.io.FilenameFilter
 
 fun main() {
     initFirebase()
@@ -36,11 +41,19 @@ fun main() {
             title = "Todos los dioses"
         ) {
             val usuario = Sesion.usuarioActual
+            val cloudinaryViewModel = remember { CloudinaryViewModel() }
 
             App(
                 onExit = ::exitApplication,
-                topBar = { onVerAtributosClick, onVerHumanosClick, onVerDestinoClick, onVerPruebasClick, onAsignarPruebaClick, onCrearPruebaClick, onCerrarSesion, onExit, onVolverClick ->
-                    if (usuario != null) {
+                topBar = { onVerAtributosClick, onVerHumanosClick, onVerDestinoClick, onVerPruebasClick, onAsignarPruebaClick, onCrearPruebaClick, onEditarFotoPerfilClick, onCerrarSesion, onExit, onVolverClick ->
+
+                  onPickFromCamera = null,
+                      if (usuario != null) {
+                        cloudinaryViewModel = cloudinaryViewModel,
+                        onPickFromGallery = {
+                            pickImageFile()?.let { file ->
+                                cloudinaryViewModel.onImageSelected(file.readBytes())
+                            }
                         TopBarDesktop(
                             onVerAtributosClick = onVerAtributosClick,
                             onVerHumanosClick = onVerHumanosClick,
@@ -49,6 +62,7 @@ fun main() {
                             onAsignarPruebaClick = onAsignarPruebaClick,
                             onCrearPruebaClick = onCrearPruebaClick,
                             onCerrarSesion = onCerrarSesion,
+                            onEditarFotoPerfilClick = onEditarFotoPerfilClick,
                             onSalir = onExit,
                             onVolverClick = onVolverClick
                         )
@@ -59,6 +73,20 @@ fun main() {
     }
 }
 
+private fun pickImageFile(): File? {
+    val dialog = FileDialog(null as Frame?, "Selecciona una imagen", FileDialog.LOAD)
+    dialog.filenameFilter = FilenameFilter { _, name ->
+        val lower = name.lowercase()
+        lower.endsWith(".jpg") || lower.endsWith(".jpeg") ||
+            lower.endsWith(".png") || lower.endsWith(".webp") ||
+            lower.endsWith(".gif")
+    }
+    dialog.isVisible = true
+    val fileName = dialog.file ?: return null
+    val dir = dialog.directory ?: return null
+    return File(dir, fileName)
+}
+
 @Composable
 private fun TopBarDesktop(
     onVerAtributosClick: () -> Unit,
@@ -67,6 +95,7 @@ private fun TopBarDesktop(
     onVerDestinoClick: () -> Unit,
     onCrearPruebaClick: () -> Unit,
     onAsignarPruebaClick: () -> Unit,
+    onEditarFotoPerfilClick: () -> Unit,
     onCerrarSesion: () -> Unit,
     onSalir: () -> Unit,
     onVolverClick: (() -> Unit)?
@@ -163,6 +192,13 @@ private fun TopBarDesktop(
                     expanded = opcionesAbierto,
                     onDismissRequest = { opcionesAbierto = false }
                 ) {
+                    DropdownMenuItem(
+                        text = { Text("Editar foto de perfil") },
+                        onClick = {
+                            opcionesAbierto = false
+                            onEditarFotoPerfilClick()
+                        }
+                    )
                     DropdownMenuItem(
                         text = { Text("Cerrar sesión") },
                         onClick = {

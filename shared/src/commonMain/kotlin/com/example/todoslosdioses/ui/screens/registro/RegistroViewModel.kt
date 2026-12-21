@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import com.example.todoslosdioses.logic.asignarDiosAleatorio
+import com.example.todoslosdioses.data.cloudinary.CloudinaryConfig
 
 class RegistroViewModel() : ViewModel() {
 
@@ -43,7 +44,7 @@ class RegistroViewModel() : ViewModel() {
     private val _rol = MutableStateFlow(RolTipo.HUMANO)
     val rol: StateFlow<RolTipo> = _rol.asStateFlow()
 
-    private val _fotoUrl = MutableStateFlow("")
+    private val _fotoUrl = MutableStateFlow(CloudinaryConfig.SAMPLE_IMAGE_URL)
     val fotoUrl: StateFlow<String> = _fotoUrl.asStateFlow()
 
     private val _fotoPublicId = MutableStateFlow("")
@@ -189,7 +190,7 @@ class RegistroViewModel() : ViewModel() {
                     _email.value = ""
                     _pass.value = ""
                     _rol.value = RolTipo.HUMANO
-                    _fotoUrl.value = ""
+                    _fotoUrl.value = CloudinaryConfig.SAMPLE_IMAGE_URL
                     _fotoPublicId.value = ""
                     _registrado.value = true
                     _mensaje.value = "Cuenta creada correctamente"

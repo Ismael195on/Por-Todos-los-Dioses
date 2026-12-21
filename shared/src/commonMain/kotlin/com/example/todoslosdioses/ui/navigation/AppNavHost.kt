@@ -1,4 +1,4 @@
-﻿package com.example.todoslosdioses.ui.navigation
+package com.example.todoslosdioses.ui.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -6,6 +6,8 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.todoslosdioses.ui.screens.cloudinary.CloudinaryScreen
+import com.example.todoslosdioses.ui.screens.cloudinary.CloudinaryViewModel
 import com.example.todoslosdioses.ui.screens.dios.editarAtributos.EditarAtributosDiosScreen
 import com.example.todoslosdioses.ui.screens.helpers.Sesion
 import com.example.todoslosdioses.ui.screens.humano.destino.MiDestinoScreen
@@ -28,14 +30,19 @@ object Destinations {
     const val CREAR_PRUEBA = "crearPrueba"
     const val RESOLVER_PRUEBA = "resolverPrueba"
     const val ASIGNAR_PRUEBA = "asignarPrueba"
+    const val CLOUDINARY = "cloudinary"
     const val MI_DESTINO = "miDestino"
+
 }
 
 @Composable
 fun AppNavHost(
     modifier: Modifier = Modifier,
-    navController: NavHostController = rememberNavController()
-) {
+    navController: NavHostController = rememberNavController(),
+    cloudinaryViewModel: CloudinaryViewModel? = null,
+    onPickFromGallery: () -> Unit = {},
+    onPickFromCamera: (() -> Unit)? = null)
+{
     NavHost(
         navController = navController,
         startDestination = Destinations.REGISTRO,
@@ -88,8 +95,29 @@ fun AppNavHost(
                 onVolver = { navController.popBackStack() }
             )
         }
+
+        composable(Destinations.CLOUDINARY) {
+            // tuve que crear el viewmodel en MainActivity.kt (androidAPP)
+            //y main.kt (desktopAPP) pq asi lo hizo fernando
+            //y tengo que montar este lio apra que no se cree un viewmodel cuando ya esta creado
+            if (cloudinaryViewModel != null) {
+                CloudinaryScreen(
+                    viewModel = cloudinaryViewModel,
+                    onPickFromGallery = onPickFromGallery,
+                    onPickFromCamera = onPickFromCamera
+                )
+            } else {
+                CloudinaryScreen(
+                    onPickFromGallery = onPickFromGallery,
+                    onPickFromCamera = onPickFromCamera
+                )
+            }
+        }
+
         composable(Destinations.MI_DESTINO) {
             MiDestinoScreen()
         }
     }
+
 }
+

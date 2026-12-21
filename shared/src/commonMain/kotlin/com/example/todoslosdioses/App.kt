@@ -1,4 +1,4 @@
-﻿package com.example.todoslosdioses
+package com.example.todoslosdioses
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -11,11 +11,15 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.todoslosdioses.ui.navigation.AppNavHost
 import com.example.todoslosdioses.ui.navigation.Destinations
+import com.example.todoslosdioses.ui.screens.cloudinary.CloudinaryViewModel
 import com.example.todoslosdioses.ui.screens.helpers.Sesion
 
 @Composable
 fun App(
     onExit: () -> Unit = {},
+    cloudinaryViewModel: CloudinaryViewModel? = null,
+    onPickFromGallery: () -> Unit = {},
+    onPickFromCamera: (() -> Unit)? = null,
     topBar: @Composable (
         onVerAtributosClick: () -> Unit,
         onVerDestinoClick: () -> Unit,
@@ -23,6 +27,7 @@ fun App(
         onVerPruebasClick: () -> Unit,
         onAsignarPruebaClick: () -> Unit, // p4
         onCrearPruebaClick: () -> Unit,
+        onEditarFotoPerfilClick: () -> Unit,
         onCerrarSesion: () -> Unit,
         onExit: () -> Unit,
         onVolverClick: (() -> Unit)?
@@ -46,6 +51,7 @@ fun App(
                     { navController.navigate(Destinations.PRUEBAS_PENDIENTES) },
                     { navController.navigate(Destinations.ASIGNAR_PRUEBA) },
                     { navController.navigate(Destinations.CREAR_PRUEBA)},
+                    { navController.navigate(Destinations.CLOUDINARY) },
                     {
                         Sesion.usuarioActual = null
                         navController.navigate(Destinations.REGISTRO)
@@ -55,15 +61,19 @@ fun App(
                     //Si la pantalla actual es main, no se pone el volver pq no tiene sentido
                     if (rutaActual == Destinations.MAIN) {
                         null
-                    }else { { navController.navigate(Destinations.MAIN) } }
+                    } else {
+                        { navController.navigate(Destinations.MAIN) }
+                    }
                 )
             }
         ) { innerPadding ->
             AppNavHost(
                 navController = navController,
-                modifier = Modifier.padding(innerPadding)
+                modifier = Modifier.padding(innerPadding),
+                cloudinaryViewModel = cloudinaryViewModel,
+                onPickFromGallery = onPickFromGallery,
+                onPickFromCamera = onPickFromCamera
             )
         }
     }
 }
-

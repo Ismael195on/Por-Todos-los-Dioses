@@ -8,7 +8,7 @@ data class Dios(
     override val id: String = "",
     override val name: String = "",
     override val verificado: Boolean = false,
-    override val fotoUrl: String = "",
+    override var fotoUrl: String = "",
     override val fotoPublicId: String = "",
     override val caracteristicas: Caracteristicas = Caracteristicas()
 ) : UserBase() {

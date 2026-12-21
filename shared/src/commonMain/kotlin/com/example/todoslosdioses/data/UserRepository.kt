@@ -23,4 +23,6 @@ interface UserRepository {
     suspend fun getCaracteristicasDios(diosId: String): Result<Caracteristicas>
 
     suspend fun updateCaracteristicaDios(diosId: String, atributo: Atributo, nuevoValor: Int): Result<Unit>
+
+    suspend fun updateFotoPerfil(userId: String, fotoUrl: String): Result<Unit>
 }
