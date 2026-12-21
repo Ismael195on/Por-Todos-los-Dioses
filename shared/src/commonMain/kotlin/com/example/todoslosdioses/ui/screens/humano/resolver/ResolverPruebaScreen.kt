@@ -30,6 +30,13 @@ import com.example.todoslosdioses.ui.screens.helpers.Sesion
 import com.example.todoslosdioses.ui.screens.humano.pruebas.PruebaInfo
 import com.example.todoslosdioses.ui.util.texto
 import kotlin.math.roundToInt
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.RadioButton
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.example.todoslosdioses.logic.OraculoEleccionLogica
+import com.example.todoslosdioses.model.prueba.tipo.OraculoEleccion
 
 @Composable
 fun ResolverPruebaScreen(
@@ -133,6 +140,51 @@ private fun ContenidoPuntual(
             modifier = Modifier.fillMaxWidth()
         ) {
             Text("Intentar la prueba")
+        }
+    }
+}
+
+@Composable
+private fun ContenidoEleccion(
+    prueba: OraculoEleccion,
+    activo: Boolean,
+    onElegir: (String) -> Unit
+) {
+    //remember con la prueba como clave: se desordenan una sola vez
+    //y no cambian de sitio cada vez que la pantalla se recompone
+    val opciones = remember(prueba.id) { OraculoEleccionLogica.opcionesDesordenadas(prueba) }
+    var elegida by remember { mutableStateOf<String?>(null) }
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (opciones.size < 2) {
+            Text(
+                text = "Esta prueba no tiene bien configuradas sus opciones",
+                color = MaterialTheme.colorScheme.error
+            )
+        } else {
+            Text("Elige una opción", style = MaterialTheme.typography.bodySmall)
+
+            opciones.forEach { opcion ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    RadioButton(
+                        selected = elegida == opcion,
+                        onClick = { elegida = opcion },
+                        enabled = activo
+                    )
+                    Text(opcion)
+                }
+            }
+
+            Button(
+                onClick = { elegida?.let { onElegir(it) } },
+                enabled = activo && elegida != null,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Elegir")
+            }
         }
     }
 }

@@ -448,7 +448,6 @@ private fun PasoResumen(state: CrearPruebasFormState) {
                 Text("Pregunta: ${state.enunciadoPregunta}")
                 Text("Atributo: ${state.atributoSeleccionado?.etiqueta}")
                 Text("Opción correcta: ${state.opcionCorrecta}")
-                Text("Opción correcta: ${state.opcionCorrecta}")
                 Text("Opción errónea: ${state.opcionErronea}")
             }
             PruebaTipo.ORACULO_LIBRE -> {

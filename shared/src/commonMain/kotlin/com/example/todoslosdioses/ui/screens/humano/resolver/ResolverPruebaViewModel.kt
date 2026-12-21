@@ -6,9 +6,11 @@ import com.example.todoslosdioses.data.FirestorePruebaRepository
 import com.example.todoslosdioses.data.FirestoreUserRepository
 import com.example.todoslosdioses.data.PruebaRepository
 import com.example.todoslosdioses.data.UserRepository
+import com.example.todoslosdioses.logic.OraculoEleccionLogica
 import com.example.todoslosdioses.logic.PruebaPuntualLogica
 import com.example.todoslosdioses.model.prueba.PruebaBase
 import com.example.todoslosdioses.model.prueba.resultado.Resultado
+import com.example.todoslosdioses.model.prueba.tipo.OraculoEleccion
 import com.example.todoslosdioses.model.prueba.tipo.PruebaPuntual
 import com.example.todoslosdioses.model.user.characters.Humano
 import com.example.todoslosdioses.registrarLog
@@ -43,20 +45,40 @@ class ResolverPruebaViewModel : ViewModel() {
     private val _resultado = MutableStateFlow<Resultado?>(null)
     val resultado: StateFlow<Resultado?> = _resultado.asStateFlow()
 
-
-    fun resolverPuntual() {
-        val prueba = _prueba.value as? PruebaPuntual ?: return
+    //Humano de la sesion; si no hay, deja el error puesto y devuelve null
+    private fun humanoActual(): Humano? {
         val humano = Sesion.usuarioActual as? Humano
         if (humano == null) {
             _error.value = "No se ha podido identificar al humano"
-            return
         }
+        return humano
+    }
+
+
+    fun resolverPuntual() {
+        val prueba = _prueba.value as? PruebaPuntual ?: return
+        val humano = humanoActual() ?: return
 
         val superada = PruebaPuntualLogica.resolver(prueba, humano)
         registrarLog(TAG, "PUNTUAL: superada = $superada")
 
         guardarResultado(prueba, humano.id, Resultado(humanoId = humano.id, superada = superada))
     }
+
+    fun resolverEleccion(opcionElegida: String) {
+        val prueba = _prueba.value as? OraculoEleccion ?: return
+        val humano = humanoActual() ?: return
+
+        val superada = OraculoEleccionLogica.resolver(prueba, opcionElegida)
+        registrarLog(TAG, "ELECCION: elegida '$opcionElegida', superada = $superada")
+
+        guardarResultado(
+            prueba,
+            humano.id,
+            Resultado(humanoId = humano.id, superada = superada, opcionElegida = opcionElegida)
+        )
+    }
+
 
     //Comun a todas las pruebas: calcula lo que gana/pierde, guarda el resultado y actualiza el destino
     //Los oraculos le pasaran el resultado con respuestaTexto, valoracionElegida u opcionElegida rellenos
