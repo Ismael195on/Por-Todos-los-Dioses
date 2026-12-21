@@ -1,4 +1,4 @@
-package com.example.todoslosdioses
+﻿package com.example.todoslosdioses
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -173,6 +173,13 @@ private fun TopBarDesktop(
                         onClick = {
                             opcionesAbierto = false
                             actions.onEditarFotoPerfilClick()
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Cambiar contraseña") },
+                        onClick = {
+                            opcionesAbierto = false
+                            actions.onCambiarPassClick()
                         }
                     )
                     DropdownMenuItem(

@@ -15,14 +15,8 @@ class MainViewModel(
     private val userRepository: UserRepository = FirestoreUserRepository()
 ) : ViewModel() {
 
-    private val _selectedImageBytes = MutableStateFlow<ByteArray?>(null)
-    val selectedImageBytes = _selectedImageBytes.asStateFlow()
-
     private val _remoteImageUrl = MutableStateFlow<String?>(null)
     val remoteImageUrl = _remoteImageUrl.asStateFlow()
-
-    private val _isUploading = MutableStateFlow(false)
-    val isUploading = _isUploading.asStateFlow()
 
     private val _diosProtector = MutableStateFlow<UserBase?>(null)
     val diosProtector = _diosProtector.asStateFlow()
@@ -33,7 +27,6 @@ class MainViewModel(
     }
 
     fun cargarFotoActual() {
-        if (_selectedImageBytes.value != null) return
         val fotoUrl = Sesion.usuarioActual?.fotoUrl.orEmpty()
         if (fotoUrl.isNotBlank()) {
             _remoteImageUrl.value = fotoUrl

@@ -36,6 +36,39 @@ class FirebaseAuthRepository(
         return authenticate("accounts:signUp", email, password)
     }
 
+    suspend fun changePassword(email: String, oldPassword: String, newPassword: String): AuthResult {
+        val login = authenticate("accounts:signInWithPassword", email, oldPassword)
+        val user = login.user ?: return login
+
+        return try {
+            val response: HttpResponse = client.post("$BASE_URL/accounts:update?key=$apiKey") {
+                contentType(ContentType.Application.Json)
+                setBody(
+                    UpdatePasswordRequest(
+                        idToken = user.idToken,
+                        password = newPassword
+                    )
+                )
+            }
+
+            if (response.status.isSuccess()) {
+                val body: AuthResponse = response.body()
+                AuthResult(
+                    user = AuthUser(
+                        email = body.email,
+                        localId = body.localId,
+                        idToken = body.idToken
+                    )
+                )
+            } else {
+                val errorBody: FirebaseErrorResponse = response.body()
+                AuthResult(errorMessage = mapError(errorBody.error?.message))
+            }
+        } catch (e: Exception) {
+            AuthResult(errorMessage = "No se pudo conectar con Firebase. Revisa la conexión. \nError: ${e}.")
+        }
+    }
+
     private suspend fun authenticate(
         endpoint: String,
         email: String,

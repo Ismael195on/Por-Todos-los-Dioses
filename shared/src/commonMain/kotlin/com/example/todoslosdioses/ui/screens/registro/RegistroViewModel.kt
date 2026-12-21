@@ -186,6 +186,7 @@ class RegistroViewModel() : ViewModel() {
                 onSuccess = { creado ->
                     registrarLog(TAG, "REGISTRAR: usuario creado: $creado")
                     Sesion.usuarioActual = creado
+                    Sesion.emailActual = authUser.email
                     _nombre.value = ""
                     _email.value = ""
                     _pass.value = ""

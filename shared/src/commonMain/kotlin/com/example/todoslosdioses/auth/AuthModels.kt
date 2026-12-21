@@ -11,6 +11,13 @@ data class AuthRequest(
 )
 
 @Serializable
+data class UpdatePasswordRequest(
+    val idToken: String,
+    val password: String,
+    val returnSecureToken: Boolean = true
+)
+
+@Serializable
 data class AuthResponse(
     val idToken: String = "",
     val email: String = "",
