@@ -67,13 +67,9 @@ fun AppNavHost(
             )
         }
         composable(Destinations.MAIN) {
-            if (cloudinaryViewModel != null) {
-                MainScreen(
-                    viewModel = cloudinaryViewModel
-                )
-            } else {
-                MainScreen()
-            }
+            MainScreen(
+                onCambiarPassClick = { navController.navigate(Destinations.CAMBIAR_PASS) }
+            )
         }
         composable(Destinations.PRUEBAS_PENDIENTES) {
             PruebasPendientesScreen(

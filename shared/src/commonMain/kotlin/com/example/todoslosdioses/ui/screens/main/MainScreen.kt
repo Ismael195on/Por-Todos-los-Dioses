@@ -18,7 +18,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
@@ -26,18 +25,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
-import com.example.todoslosdioses.data.FirestoreUserRepository
 import com.example.todoslosdioses.model.user.RolTipo
-import com.example.todoslosdioses.model.user.UserBase
-import com.example.todoslosdioses.model.user.characters.Dios
-import com.example.todoslosdioses.model.user.characters.Humano
-import com.example.todoslosdioses.registrarLog
-import com.example.todoslosdioses.ui.screens.cloudinary.CloudinaryViewModel
 import com.example.todoslosdioses.ui.screens.helpers.Sesion
 
 @Composable
 fun MainScreen(
-    viewModel: CloudinaryViewModel = viewModel { CloudinaryViewModel() },
+    viewModel: MainViewModel = viewModel { MainViewModel() },
+    onCambiarPassClick: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val usuario = Sesion.usuarioActual
@@ -45,14 +39,10 @@ fun MainScreen(
     val selectedImageBytes by viewModel.selectedImageBytes.collectAsState()
     val remoteImageUrl by viewModel.remoteImageUrl.collectAsState()
     val isUploading by viewModel.isUploading.collectAsState()
-    val statusMessage by viewModel.statusMessage.collectAsState()
-
-    //Lo cojo como humano para poder hacer un get del id del Dios
-    val humano = Sesion.usuarioActual as? Humano
-    val protectorId = humano?.diosProtectorId
+    val diosProtector by viewModel.diosProtector.collectAsState()
 
     LaunchedEffect(Unit) {
-        viewModel.cargarFotoActual()
+        viewModel.cargarDatos()
     }
 
     Column(
@@ -67,7 +57,7 @@ fun MainScreen(
         //porque al cerrar sesion crashea al poner el usuario a null
         //y pedir el nombre
 
-        if (usuario != null){
+        if (usuario != null) {
 
             Row(
                 verticalAlignment = Alignment.CenterVertically
@@ -115,13 +105,27 @@ fun MainScreen(
                         fontWeight = FontWeight.Bold
                     )
 
+                    if (usuario.rol != RolTipo.DIOS) {
+                        Spacer(modifier = Modifier.height(16.dp))
+
+                        val nombreDios = diosProtector?.name ?: "Sin dios protector"
+                        Text("Tu Dios protector: $nombreDios")
+
+                        val fotoDios = diosProtector?.fotoUrl
+                        if (!fotoDios.isNullOrBlank()) {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            AsyncImage(
+                                model = fotoDios,
+                                contentDescription = "Foto del dios protector",
+                                modifier = Modifier.size(120.dp),
+                                contentScale = ContentScale.Crop
+                            )
+                        }
+                    }
+
                     Spacer(modifier = Modifier.height(16.dp))
 
-                    Text("Tu Dios protector: ")
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    Button(onClick = { }) {
+                    Button(onClick = onCambiarPassClick) {
                         Text("Cambiar contraseña")
                     }
                 }
@@ -139,10 +143,4 @@ fun MainScreen(
 
         }
     }
-}
-
-suspend fun getDios(diosId: String): UserBase?{
-
-    return FirestoreUserRepository().getUser(diosId).getOrNull()
-
 }
