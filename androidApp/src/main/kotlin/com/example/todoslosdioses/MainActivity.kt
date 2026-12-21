@@ -96,18 +96,18 @@ fun AndroidApp(onExit: () -> Unit = {}) {
                             }
                         )
                         NavigationDrawerItem(
-                            label = { Text("Crear pruebas") },
-                            selected = false,
-                            onClick = {
-                                onCrearPruebaClick()
-                                scope.launch { drawerState.close() }
-                            }
-                        )
-                        NavigationDrawerItem(
                             label = { Text("Asignar prueba") },
                             selected = false,
                             onClick = {
                                 onAsignarPruebaClick()
+                                scope.launch { drawerState.close() }
+                            }
+                        )
+                        NavigationDrawerItem(
+                            label = { Text("Crear pruebas") },
+                            selected = false,
+                            onClick = {
+                                onCrearPruebaClick()
                                 scope.launch { drawerState.close() }
                             }
                         )
@@ -140,12 +140,12 @@ fun AndroidApp(onExit: () -> Unit = {}) {
     ) {
         App(
             onExit = onExit,
-            topBar = { atributos, humanos, pruebas, crearPrueba, asignarPrueba, cerrarSesion, _, onVolverClick ->
+            topBar = { atributos, humanos, pruebas, asignarPrueba, crearPrueba, cerrarSesion, _, onVolverClick ->
                 onVerAtributosClick = atributos
                 onVerHumanosClick = humanos
                 onVerPruebasClick = pruebas
-                onCrearPruebaClick = crearPrueba
                 onAsignarPruebaClick = asignarPrueba
+                onCrearPruebaClick = crearPrueba
                 onCerrarSesion = cerrarSesion
 
                 if (usuario != null) {

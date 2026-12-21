@@ -52,7 +52,7 @@ fun AsignarPruebaScreen(
     ) {
         item {
             Text(
-                text = "Pruebas pendientes",
+                text = "Pruebas sin asignar",
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier
