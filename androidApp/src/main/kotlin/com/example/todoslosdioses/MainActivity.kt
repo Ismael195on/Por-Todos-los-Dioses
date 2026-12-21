@@ -56,6 +56,7 @@ fun AndroidApp(onExit: () -> Unit = {}) {
     var onVerAtributosClick by remember { mutableStateOf({}) }
     var onVerHumanosClick by remember { mutableStateOf({}) }
     var onVerPruebasClick by remember { mutableStateOf({}) }
+    var onVerDestinoClick by remember { mutableStateOf({}) }
     var onCrearPruebaClick by remember { mutableStateOf({}) }
     var onCerrarSesion by remember { mutableStateOf({}) }
 
@@ -113,6 +114,14 @@ fun AndroidApp(onExit: () -> Unit = {}) {
                                 scope.launch { drawerState.close() }
                             }
                         )
+                        NavigationDrawerItem(
+                            label = { Text("Mi destino") },
+                            selected = false,
+                            onClick = {
+                                onVerDestinoClick()
+                                scope.launch { drawerState.close() }
+                            }
+                        )
                     }
 
                     if (usuario != null) {
@@ -131,10 +140,11 @@ fun AndroidApp(onExit: () -> Unit = {}) {
     ) {
         App(
             onExit = onExit,
-            topBar = { atributos, humanos, pruebas, crearPrueba, cerrarSesion, _, onVolverClick ->
+            topBar = { atributos, humanos, pruebas, destino, crearPrueba, cerrarSesion, _, onVolverClick ->
                 onVerAtributosClick = atributos
                 onVerHumanosClick = humanos
                 onVerPruebasClick = pruebas
+                onVerDestinoClick = destino
                 onCrearPruebaClick = crearPrueba
                 onCerrarSesion = cerrarSesion
 

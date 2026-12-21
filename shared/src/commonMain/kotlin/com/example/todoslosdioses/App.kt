@@ -20,11 +20,12 @@ fun App(
         onVerAtributosClick: () -> Unit,
         onVerHumanosClick: () -> Unit,
         onVerPruebasClick: () -> Unit,
+        onVerDestinoClick: () -> Unit,
         onCrearPruebaClick: () -> Unit,
         onCerrarSesion: () -> Unit,
         onExit: () -> Unit,
         onVolverClick: (() -> Unit)?
-    ) -> Unit = { _, _, _, _, _, _, _ -> }
+    ) -> Unit = { _, _, _, _, _, _, _, _ -> }
 ) {
     val navController = rememberNavController()
 
@@ -41,6 +42,7 @@ fun App(
                     { navController.navigate(Destinations.DIOS_ATRIBUTOS) },
                     { navController.navigate(Destinations.HUMANOS_LIST) },
                     { navController.navigate(Destinations.PRUEBAS_PENDIENTES) },
+                    { navController.navigate (Destinations.MI_DESTINO)},
                     { navController.navigate(Destinations.CREAR_PRUEBA)},
                     {
                         Sesion.usuarioActual = null
