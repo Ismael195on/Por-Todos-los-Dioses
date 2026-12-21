@@ -8,6 +8,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.todoslosdioses.ui.screens.dios.editarAtributos.EditarAtributosDiosScreen
 import com.example.todoslosdioses.ui.screens.helpers.Sesion
+import com.example.todoslosdioses.ui.screens.humano.destino.MiDestinoScreen
 import com.example.todoslosdioses.ui.screens.humano.pruebas.PruebasPendientesScreen
 import com.example.todoslosdioses.ui.screens.listaHumanos.HumanosListScreen
 import com.example.todoslosdioses.ui.screens.login.LoginScreen
@@ -25,6 +26,7 @@ object Destinations {
     const val DIOS_ATRIBUTOS = "diosAtributos"
     const val CREAR_PRUEBA = "crearPrueba"
     const val RESOLVER_PRUEBA = "resolverPrueba"
+    const val MI_DESTINO = "miDestino"
 }
 
 @Composable
@@ -78,6 +80,9 @@ fun AppNavHost(
             ResolverPruebaScreen(
                 onVolver = { navController.popBackStack() }
             )
+        }
+        composable(Destinations.MI_DESTINO) {
+            MiDestinoScreen()
         }
     }
 }
