@@ -1,4 +1,165 @@
 package com.example.todoslosdioses.ui.screens.humano.resolver
 
-class ResolverPruebaScreen {
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.todoslosdioses.logic.PruebaPuntualLogica
+import com.example.todoslosdioses.model.prueba.resultado.Resultado
+import com.example.todoslosdioses.model.prueba.tipo.PruebaPuntual
+import com.example.todoslosdioses.model.user.characters.Humano
+import com.example.todoslosdioses.ui.screens.helpers.Sesion
+import com.example.todoslosdioses.ui.screens.humano.pruebas.PruebaInfo
+import com.example.todoslosdioses.ui.util.texto
+import kotlin.math.roundToInt
+
+@Composable
+fun ResolverPruebaScreen(
+    onVolver: () -> Unit,
+    resolverViewModel: ResolverPruebaViewModel = viewModel { ResolverPruebaViewModel() }
+) {
+    val prueba by resolverViewModel.prueba.collectAsState()
+    val error by resolverViewModel.error.collectAsState()
+    val guardando by resolverViewModel.guardando.collectAsState()
+    val resultado by resolverViewModel.resultado.collectAsState()
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Text(
+            text = "Resolver prueba",
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(MaterialTheme.colorScheme.primaryContainer)
+                .padding(16.dp)
+        )
+
+        val pruebaActual = prueba
+
+        when {
+            pruebaActual == null -> {
+                Text(
+                    text = "No se ha seleccionado ninguna prueba",
+                    color = MaterialTheme.colorScheme.error
+                )
+                Button(onClick = onVolver) {
+                    Text("Volver")
+                }
+            }
+            else -> {
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    PruebaInfo(
+                        prueba = pruebaActual,
+                        modifier = Modifier.padding(16.dp)
+                    )
+                }
+
+                when (pruebaActual) {
+                    is PruebaPuntual -> ContenidoPuntual(
+                        prueba = pruebaActual,
+                        activo = resultado == null && !guardando,
+                        onIntentar = { resolverViewModel.resolverPuntual() }
+                    )
+                    else -> Text("Este tipo de prueba todavía no se puede resolver")
+                }
+
+                if (guardando) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.align(Alignment.CenterHorizontally)
+                    )
+                }
+
+                error?.let {
+                    Text(text = it, color = MaterialTheme.colorScheme.error)
+                }
+
+                resultado?.let {
+                    ResultadoCard(it)
+                    Button(
+                        onClick = onVolver,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Volver a mis pruebas")
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ContenidoPuntual(
+    prueba: PruebaPuntual,
+    activo: Boolean,
+    onIntentar: () -> Unit
+) {
+    val humano = Sesion.usuarioActual as? Humano
+    val valor = humano?.caracteristicas?.getValorAtributo(prueba.atributo) ?: 0
+
+    val probabilidad = PruebaPuntualLogica.calcularProbabilidad(valor, prueba.dificultadPorcentaje)
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        //Esto no tenia ni idea de como rondearlo..
+        Text("Dificultad: ${prueba.dificultadPorcentaje.roundToInt()} %")
+        Text("Tu ${prueba.atributo.texto().lowercase()}: $valor de 5")
+        Text("Probabilidad de superarla: ${(probabilidad * 100).roundToInt()} %")
+        Button(
+            onClick = onIntentar,
+            enabled = activo,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Intentar la prueba")
+        }
+    }
+}
+
+@Composable
+private fun ResultadoCard(resultado: Resultado) {
+    val colores = if (resultado.superada) {
+        CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+    } else {
+        CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
+    }
+    val signo = if (resultado.deltaDestino >= 0) "+" else ""
+    val humano = Sesion.usuarioActual as? Humano
+
+    Card(colors = colores, modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Text(
+                text = if (resultado.superada) "¡Prueba superada!" else "Prueba fallada",
+                style = MaterialTheme.typography.titleLarge
+            )
+            Text("Destino: $signo${resultado.deltaDestino}")
+            if (humano != null) {
+                Text("Tu destino ahora es ${humano.destinoNeto}")
+            }
+        }
+    }
 }

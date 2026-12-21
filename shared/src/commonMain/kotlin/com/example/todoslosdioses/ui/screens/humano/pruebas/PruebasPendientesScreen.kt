@@ -28,7 +28,7 @@ import com.example.todoslosdioses.model.prueba.tipo.PruebaPuntual
 
 @Composable
 fun PruebasPendientesScreen(
-    onPruebaClick: (String) -> Unit,
+    onPruebaClick: (PruebaBase) -> Unit,
     pruebasViewModel: PruebasPendientesViewModel = viewModel { PruebasPendientesViewModel() }
 ) {
     val pruebas by pruebasViewModel.pruebas.collectAsState()
@@ -83,8 +83,9 @@ fun PruebasPendientesScreen(
 
             else -> items(pruebas, key = { it.id }) { prueba ->
                 PruebaCard(
+                    //Desde aqui navegas a la pantalla de superar prueba
                     prueba = prueba,
-                    onClick = { onPruebaClick(prueba.id) }
+                    onClick = { onPruebaClick(prueba) }
                 )
             }
         }

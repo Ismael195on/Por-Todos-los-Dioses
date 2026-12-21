@@ -3,6 +3,7 @@
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.example.todoslosdioses.model.prueba.PruebaBase
 import com.example.todoslosdioses.model.user.UserBase
 
 object Sesion {
@@ -10,4 +11,7 @@ object Sesion {
     //se actualice cada vez que cambiamos el valor
     //pq si lo hago como una variable normal, no se actualiza y se queda como null
     var usuarioActual: UserBase? by mutableStateOf(null)
+
+    //Añado a la sesion la prueba seleccionada, para moverte desde las pruebas pendientes a la pantalla de hacer las pruebas
+    var pruebaSeleccionada: PruebaBase? by mutableStateOf(null)
 }
