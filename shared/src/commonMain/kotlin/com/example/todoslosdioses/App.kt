@@ -18,6 +18,7 @@ fun App(
     onExit: () -> Unit = {},
     topBar: @Composable (
         onVerAtributosClick: () -> Unit,
+        onVerDestinoClick: () -> Unit,
         onVerHumanosClick: () -> Unit,
         onVerPruebasClick: () -> Unit,
         onAsignarPruebaClick: () -> Unit, // p4
@@ -25,7 +26,7 @@ fun App(
         onCerrarSesion: () -> Unit,
         onExit: () -> Unit,
         onVolverClick: (() -> Unit)?
-    ) -> Unit = { _, _, _, _, _, _, _, _ -> }
+    ) -> Unit = { _, _, _, _, _, _, _, _, _ -> }
 ) {
     val navController = rememberNavController()
 
@@ -40,10 +41,11 @@ fun App(
             topBar = {
                 topBar(
                     { navController.navigate(Destinations.DIOS_ATRIBUTOS) },
+                    { navController.navigate (Destinations.MI_DESTINO)},
                     { navController.navigate(Destinations.HUMANOS_LIST) },
                     { navController.navigate(Destinations.PRUEBAS_PENDIENTES) },
                     { navController.navigate(Destinations.ASIGNAR_PRUEBA) },
-                    { navController.navigate(Destinations.CREAR_PRUEBA) },
+                    { navController.navigate(Destinations.CREAR_PRUEBA)},
                     {
                         Sesion.usuarioActual = null
                         navController.navigate(Destinations.REGISTRO)

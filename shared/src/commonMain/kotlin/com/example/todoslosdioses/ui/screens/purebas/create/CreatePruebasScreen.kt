@@ -165,6 +165,12 @@ fun CreatePruebasScreen(
                     onChange = viewModel::onOpcionCorrectaChange
                 )
 
+                PasoFormulario.OPCION_ERRONEA -> PasoOpcionErronea(
+                    opcion = state.opcionErronea,
+                    opcionCorrecta = state.opcionCorrecta,
+                    onChange = viewModel::onOpcionErroneaChange
+                )
+
                 PasoFormulario.PORCENTAJE_PALABRAS -> PasoPorcentajePalabras(
                     porcentaje = state.porcentajePalabrasMinimo,
                     onChange = viewModel::onPorcentajePalabrasChange
@@ -337,6 +343,41 @@ private fun PasoOpcionCorrecta(
 }
 
 @Composable
+private fun PasoOpcionErronea(
+    opcion: String,
+    opcionCorrecta: String,
+    onChange: (String) -> Unit
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(
+            "Opción errónea del Oráculo",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold
+        )
+        Text(
+            "El humano tendrá que elegir entre esta y la correcta (\"$opcionCorrecta\").",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        OutlinedTextField(
+            value = opcion,
+            onValueChange = onChange,
+            label = { Text("Ej: Opción B / El cuadro") },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true
+        )
+        //Aviso si ha puesto la misma que la correcta
+        if (opcion.isNotBlank() && opcion.trim().equals(opcionCorrecta.trim(), ignoreCase = true)) {
+            Text(
+                "No puede ser igual que la opción correcta",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error
+            )
+        }
+    }
+}
+
+@Composable
 private fun PasoPorcentajePalabras(
     porcentaje: Double,
     onChange: (Double) -> Unit
@@ -407,6 +448,7 @@ private fun PasoResumen(state: CrearPruebasFormState) {
                 Text("Pregunta: ${state.enunciadoPregunta}")
                 Text("Atributo: ${state.atributoSeleccionado?.etiqueta}")
                 Text("Opción correcta: ${state.opcionCorrecta}")
+                Text("Opción errónea: ${state.opcionErronea}")
             }
             PruebaTipo.ORACULO_LIBRE -> {
                 Text("Pregunta: ${state.enunciadoPregunta}")

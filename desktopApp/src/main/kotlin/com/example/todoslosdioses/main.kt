@@ -39,14 +39,15 @@ fun main() {
 
             App(
                 onExit = ::exitApplication,
-                topBar = { onVerAtributosClick, onVerHumanosClick, onVerPruebasClick, onAsignarPruebaClick, onCrearPruebaClick, onCerrarSesion, onExit, onVolverClick ->
+                topBar = { onVerAtributosClick, onVerHumanosClick, onVerDestinoClick, onVerPruebasClick, onAsignarPruebaClick, onCrearPruebaClick, onCerrarSesion, onExit, onVolverClick ->
                     if (usuario != null) {
                         TopBarDesktop(
                             onVerAtributosClick = onVerAtributosClick,
                             onVerHumanosClick = onVerHumanosClick,
+                            onVerDestinoClick = onVerDestinoClick,
                             onVerPruebasClick = onVerPruebasClick,
-                            onCrearPruebaClick = onCrearPruebaClick,
                             onAsignarPruebaClick = onAsignarPruebaClick,
+                            onCrearPruebaClick = onCrearPruebaClick,
                             onCerrarSesion = onCerrarSesion,
                             onSalir = onExit,
                             onVolverClick = onVolverClick
@@ -63,6 +64,7 @@ private fun TopBarDesktop(
     onVerAtributosClick: () -> Unit,
     onVerHumanosClick: () -> Unit,
     onVerPruebasClick: () -> Unit,
+    onVerDestinoClick: () -> Unit,
     onCrearPruebaClick: () -> Unit,
     onAsignarPruebaClick: () -> Unit,
     onCerrarSesion: () -> Unit,
@@ -138,6 +140,13 @@ private fun TopBarDesktop(
                             onClick = {
                                 accionesAbierto = false
                                 onVerPruebasClick()
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Mi destino") },
+                            onClick = {
+                                accionesAbierto = false
+                                onVerDestinoClick()
                             }
                         )
                     }
