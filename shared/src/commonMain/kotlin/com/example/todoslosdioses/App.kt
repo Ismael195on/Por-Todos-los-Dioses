@@ -2,7 +2,7 @@
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
+import com.example.todoslosdioses.ui.theme.TodosLosDiosesTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -33,7 +33,7 @@ fun App(
     val entradaActual by navController.currentBackStackEntryAsState()
     val rutaActual = entradaActual?.destination?.route
 
-    MaterialTheme {
+    TodosLosDiosesTheme {
         Scaffold(
             modifier = Modifier.fillMaxSize(),
             topBar = {
