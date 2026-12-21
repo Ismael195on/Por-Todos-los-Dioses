@@ -86,6 +86,9 @@ fun AppNavHost(
             )
         }
         composable(Destinations.CLOUDINARY) {
+            // tuve que crear el viewmodel en MainActivity.kt (androidAPP)
+            //y main.kt (desktopAPP) pq asi lo hizo fernando
+            //y tengo que montar este lio apra que no se cree un viewmodel cuando ya esta creado
             if (cloudinaryViewModel != null) {
                 CloudinaryScreen(
                     viewModel = cloudinaryViewModel,
