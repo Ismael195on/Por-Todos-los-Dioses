@@ -201,10 +201,9 @@ fun AndroidApp(
             }
         }
     ) {
+
         App(
             onExit = onExit,
-            topBar = { atributos, humanos, destino, pruebas, asignarPrueba, crearPrueba, editarFotoPerfil, cerrarSesion, _, onVolverClick ->
-              
             cloudinaryViewModel = cloudinaryViewModel,
             onPickFromGallery = { galleryLauncher.launch("image/*") },
             onPickFromCamera = {
@@ -218,12 +217,14 @@ fun AndroidApp(
                     cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
                 }
             },
+            topBar = { atributos, humanos, destino, pruebas, asignarPrueba, crearPrueba, editarFotoPerfil, cerrarSesion, _, onVolverClick ->
                 onVerAtributosClick = atributos
                 onVerHumanosClick = humanos
                 onVerDestinoClick = destino
                 onVerPruebasClick = pruebas
                 onAsignarPruebaClick = asignarPrueba
                 onCrearPruebaClick = crearPrueba
+                onEditarFotoPerfilClick = editarFotoPerfil
                 onCerrarSesion = cerrarSesion
 
                 if (usuario != null) {
