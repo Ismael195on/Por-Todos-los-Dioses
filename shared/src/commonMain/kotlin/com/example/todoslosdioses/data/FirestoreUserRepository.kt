@@ -131,4 +131,16 @@ class FirestoreUserRepository : UserRepository {
         }
     }
 
+    override suspend fun updateFotoPerfil(userId: String, fotoUrl: String): Result<Unit> {
+        return try {
+            collection.document(userId).update("fotoUrl" to fotoUrl)
+            Result.success(Unit)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            registrarLog("FirestoreUserRepo", "Error en updateFotoPerfil: ${e.message}")
+            Result.failure(e)
+        }
+    }
+
 }

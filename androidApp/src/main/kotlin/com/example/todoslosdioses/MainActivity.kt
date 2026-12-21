@@ -1,9 +1,15 @@
-﻿package com.example.todoslosdioses
+package com.example.todoslosdioses
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.graphics.Bitmap
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -26,14 +32,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import com.example.todoslosdioses.data.AndroidContextHolder
 import com.example.todoslosdioses.data.initFirebase
 import com.example.todoslosdioses.model.user.RolTipo
+import com.example.todoslosdioses.ui.screens.cloudinary.CloudinaryViewModel
 import com.example.todoslosdioses.ui.screens.helpers.Sesion
 import kotlinx.coroutines.launch
+import java.io.ByteArrayOutputStream
 
 class MainActivity : ComponentActivity() {
+    private val cloudinaryViewModel: CloudinaryViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
@@ -42,14 +54,18 @@ class MainActivity : ComponentActivity() {
         initFirebase()
 
         setContent {
-            AndroidApp()
+            AndroidApp(cloudinaryViewModel = cloudinaryViewModel)
         }
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AndroidApp(onExit: () -> Unit = {}) {
+fun AndroidApp(
+    cloudinaryViewModel: CloudinaryViewModel,
+    onExit: () -> Unit = {}
+) {
+    val context = LocalContext.current
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
 
@@ -58,11 +74,41 @@ fun AndroidApp(onExit: () -> Unit = {}) {
     var onVerPruebasClick by remember { mutableStateOf({}) }
     var onVerDestinoClick by remember { mutableStateOf({}) }
     var onCrearPruebaClick by remember { mutableStateOf({}) }
+    var onEditarFotoPerfilClick by remember { mutableStateOf({}) }
     var onCerrarSesion by remember { mutableStateOf({}) }
 
     val usuario = Sesion.usuarioActual
     val esDios = usuario?.rol == RolTipo.DIOS
     val esHumano = usuario?.rol == RolTipo.HUMANO
+
+    val galleryLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri ->
+        if (uri != null) {
+            val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+            if (bytes != null) {
+                cloudinaryViewModel.onImageSelected(bytes)
+            }
+        }
+    }
+
+    val cameraLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.TakePicturePreview()
+    ) { bitmap: Bitmap? ->
+        if (bitmap != null) {
+            val stream = ByteArrayOutputStream()
+            bitmap.compress(Bitmap.CompressFormat.JPEG, 90, stream)
+            cloudinaryViewModel.onImageSelected(stream.toByteArray())
+        }
+    }
+
+    val cameraPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            cameraLauncher.launch(null)
+        }
+    }
 
     ModalNavigationDrawer(
         gesturesEnabled = usuario != null,
@@ -126,6 +172,14 @@ fun AndroidApp(onExit: () -> Unit = {}) {
 
                     if (usuario != null) {
                         NavigationDrawerItem(
+                            label = { Text("Editar foto de perfil") },
+                            selected = false,
+                            onClick = {
+                                onEditarFotoPerfilClick()
+                                scope.launch { drawerState.close() }
+                            }
+                        )
+                        NavigationDrawerItem(
                             label = { Text("Cerrar sesión") },
                             selected = false,
                             onClick = {
@@ -140,7 +194,20 @@ fun AndroidApp(onExit: () -> Unit = {}) {
     ) {
         App(
             onExit = onExit,
-            topBar = { atributos, humanos, pruebas, destino, crearPrueba, cerrarSesion, _, onVolverClick ->
+            cloudinaryViewModel = cloudinaryViewModel,
+            onPickFromGallery = { galleryLauncher.launch("image/*") },
+            onPickFromCamera = {
+                val granted = ContextCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.CAMERA
+                ) == PackageManager.PERMISSION_GRANTED
+                if (granted) {
+                    cameraLauncher.launch(null)
+                } else {
+                    cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+                }
+            },
+            topBar = { atributos, humanos, pruebas, crearPrueba,destino, editarFotoPerfil, cerrarSesion, _, onVolverClick ->
                 onVerAtributosClick = atributos
                 onVerHumanosClick = humanos
                 onVerPruebasClick = pruebas

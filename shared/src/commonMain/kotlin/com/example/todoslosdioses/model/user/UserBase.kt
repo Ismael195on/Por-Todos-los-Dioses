@@ -5,7 +5,7 @@ abstract class UserBase {
     abstract val name: String
     abstract val rol: RolTipo
     abstract val verificado: Boolean
-    abstract val fotoUrl: String
+    abstract var fotoUrl: String
     abstract val fotoPublicId: String
     abstract val caracteristicas: Caracteristicas
 }
