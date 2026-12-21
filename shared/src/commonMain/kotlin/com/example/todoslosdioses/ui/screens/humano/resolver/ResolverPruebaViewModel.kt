@@ -7,10 +7,12 @@ import com.example.todoslosdioses.data.FirestoreUserRepository
 import com.example.todoslosdioses.data.PruebaRepository
 import com.example.todoslosdioses.data.UserRepository
 import com.example.todoslosdioses.logic.OraculoEleccionLogica
+import com.example.todoslosdioses.logic.OraculoLibreLogica
 import com.example.todoslosdioses.logic.PruebaPuntualLogica
 import com.example.todoslosdioses.model.prueba.PruebaBase
 import com.example.todoslosdioses.model.prueba.resultado.Resultado
 import com.example.todoslosdioses.model.prueba.tipo.OraculoEleccion
+import com.example.todoslosdioses.model.prueba.tipo.OraculoLibre
 import com.example.todoslosdioses.model.prueba.tipo.PruebaPuntual
 import com.example.todoslosdioses.model.user.characters.Humano
 import com.example.todoslosdioses.registrarLog
@@ -79,6 +81,19 @@ class ResolverPruebaViewModel : ViewModel() {
         )
     }
 
+    fun resolverLibre(respuesta: String) {
+        val prueba = _prueba.value as? OraculoLibre ?: return
+        val humano = humanoActual() ?: return
+
+        val superada = OraculoLibreLogica.resolver(prueba, respuesta)
+        registrarLog(TAG, "LIBRE: superada = $superada")
+
+        guardarResultado(
+            prueba,
+            humano.id,
+            Resultado(humanoId = humano.id, superada = superada, respuestaTexto = respuesta.trim())
+        )
+    }
 
     //Comun a todas las pruebas: calcula lo que gana/pierde, guarda el resultado y actualiza el destino
     //Los oraculos le pasaran el resultado con respuestaTexto, valoracionElegida u opcionElegida rellenos
