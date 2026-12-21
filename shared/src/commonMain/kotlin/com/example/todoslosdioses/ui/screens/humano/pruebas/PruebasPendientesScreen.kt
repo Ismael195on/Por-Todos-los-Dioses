@@ -24,13 +24,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.todoslosdioses.model.prueba.PruebaBase
-import com.example.todoslosdioses.model.prueba.PruebaConAtributo
 import com.example.todoslosdioses.model.prueba.tipo.PruebaPuntual
-import com.example.todoslosdioses.ui.util.texto
 
 @Composable
 fun PruebasPendientesScreen(
-    onPruebaClick: (String) -> Unit,
+    onPruebaClick: (PruebaBase) -> Unit,
     pruebasViewModel: PruebasPendientesViewModel = viewModel { PruebasPendientesViewModel() }
 ) {
     val pruebas by pruebasViewModel.pruebas.collectAsState()
@@ -79,15 +77,15 @@ fun PruebasPendientesScreen(
                     }
                 }
             }
-
             pruebas.isEmpty() -> item {
                 Text("Los dioses no te han asignado ninguna prueba")
             }
 
             else -> items(pruebas, key = { it.id }) { prueba ->
                 PruebaCard(
+                    //Desde aqui navegas a la pantalla de superar prueba
                     prueba = prueba,
-                    onClick = { onPruebaClick(prueba.id) }
+                    onClick = { onPruebaClick(prueba) }
                 )
             }
         }
@@ -110,19 +108,7 @@ private fun PruebaCard(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            Text(
-                text = prueba.tipo.texto(),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary
-            )
-            Text(
-                text = prueba.descripcionOrPregunta,
-                style = MaterialTheme.typography.titleMedium
-            )
-            if (prueba is PruebaConAtributo) {
-                Text("Atributo: ${prueba.atributo.texto()}")
-            }
-            Text("Si aciertas: ${prueba.destinoAcierto}  ·  Si fallas: ${prueba.destinoFallo}")
+            PruebaInfo(prueba)
             if (!sePuedeResolver) {
                 Text(
                     text = "Próximamente",
