@@ -79,6 +79,10 @@ class CreatePruebasViewModel(
         _state.update { it.copy(opcionCorrecta = valor) }
     }
 
+    fun onOpcionErroneaChange(valor: String) {
+        _state.update { it.copy(opcionErronea = valor) }
+    }
+
     fun onPorcentajePalabrasChange(valor: Double) {
         _state.update { it.copy( porcentajePalabrasMinimo = valor )}
     }

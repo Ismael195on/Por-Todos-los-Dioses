@@ -11,7 +11,8 @@ data class OraculoEleccion(
     override val destinoAcierto: Double = 0.0,
     override val destinoFallo: Double = 0.0,
     override val atributo: Atributo = Atributo.SABIDURIA,
-    val opcionCorrecta: String = ""
+    val opcionCorrecta: String = "",
+    val opcionErronea: String = ""
 ) : PruebaConAtributo() {
     override val tipo: PruebaTipo = PruebaTipo.ORACULO_ELECCION
 }

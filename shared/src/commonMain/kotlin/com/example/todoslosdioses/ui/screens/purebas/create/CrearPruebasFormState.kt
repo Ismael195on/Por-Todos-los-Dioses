@@ -18,6 +18,7 @@ data class CrearPruebasFormState(
     val dificultadPorcentaje: Float = 50f,
     val destinoPuntos: String = "15",
     val opcionCorrecta: String = "",
+    val opcionErronea: String = "",
     val porcentajePalabrasMinimo: Double = 0.0,
     val valoracionObjetivo: Double = 0.0,
 ) {
@@ -54,6 +55,7 @@ data class CrearPruebasFormState(
                 PasoFormulario.ENUNCIADO_PREGUNTA,
                 PasoFormulario.ATRIBUTO,
                 PasoFormulario.OPCION_CORRECTA,
+                PasoFormulario.OPCION_ERRONEA,
                 PasoFormulario.DESTINO,
                 PasoFormulario.RESUMEN
             )
@@ -75,6 +77,7 @@ data class CrearPruebasFormState(
             PasoFormulario.DIFICULTAD -> dificultadPorcentaje in 1f..100f
             PasoFormulario.DESTINO -> destinoPuntos.toIntOrNull()?.let { it > 0 } == true
             PasoFormulario.OPCION_CORRECTA -> opcionCorrecta.isNotBlank()
+            PasoFormulario.OPCION_ERRONEA -> opcionErronea.isNotBlank() && !opcionErronea.trim().equals(opcionCorrecta.trim(), ignoreCase = true)
             PasoFormulario.VALORACION_OBJETIVO -> valoracionObjetivo in 1f..100f
             PasoFormulario.PORCENTAJE_PALABRAS -> porcentajePalabrasMinimo in 1.0..100.0
             PasoFormulario.RESUMEN -> true
@@ -111,7 +114,8 @@ data class CrearPruebasFormState(
                     destinoAcierto = destino,
                     destinoFallo = -destino,
                     atributo = atributoSeleccionado,
-                    opcionCorrecta = opcionCorrecta.trim()
+                    opcionCorrecta = opcionCorrecta.trim(),
+                    opcionErronea = opcionErronea.trim()
                 )
             }
 
