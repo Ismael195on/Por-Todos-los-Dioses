@@ -51,12 +51,7 @@ fun AppNavHost(
             )
         }
         composable(Destinations.MAIN) {
-            MainScreen(
-                onVerHumanosClick = { navController.navigate(Destinations.HUMANOS_LIST) },
-                onVerPruebasClick = { navController.navigate(Destinations.PRUEBAS_PENDIENTES) },
-                onVerAtributosClick = { navController.navigate(Destinations.DIOS_ATRIBUTOS) },
-                onCrearPruebaClick = { navController.navigate(Destinations.CREAR_PRUEBA)}
-            )
+            MainScreen()
         }
         composable(Destinations.PRUEBAS_PENDIENTES) {
             PruebasPendientesScreen(

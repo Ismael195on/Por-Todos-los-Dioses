@@ -93,6 +93,14 @@ fun AndroidApp(onExit: () -> Unit = {}) {
                                 scope.launch { drawerState.close() }
                             }
                         )
+                        NavigationDrawerItem(
+                            label = { Text("Crear pruebas") },
+                            selected = false,
+                            onClick = {
+                                onCrearPruebaClick()
+                                scope.launch { drawerState.close() }
+                            }
+                        )
                     }
 
                     if (esHumano) {

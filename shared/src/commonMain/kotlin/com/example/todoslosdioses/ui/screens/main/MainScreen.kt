@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -19,10 +20,6 @@ import com.example.todoslosdioses.ui.screens.helpers.Sesion
 
 @Composable
 fun MainScreen(
-    onVerHumanosClick: () -> Unit = {},
-    onVerPruebasClick: () -> Unit = {},
-    onVerAtributosClick: () -> Unit = {},
-    onCrearPruebaClick: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val usuario = Sesion.usuarioActual
@@ -50,18 +47,6 @@ fun MainScreen(
             //Se eliminaron todos los botones y se trasladaron
             //al ModelDrawer
 
-                Spacer(Modifier.padding(16.dp))
-
-                Button(
-                    onClick = onCrearPruebaClick,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text("Panel del dios: crear prueba")
-                }
-            }
-        }
-        //Si es Humano aparecen las tareas por hacer
-        if (usuario.rol == RolTipo.HUMANO) {
             Spacer(modifier = Modifier.height(24.dp))
 
             Text(
