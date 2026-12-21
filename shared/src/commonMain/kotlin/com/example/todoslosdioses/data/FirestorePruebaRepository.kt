@@ -7,7 +7,9 @@ import com.example.todoslosdioses.model.prueba.asignacion.EstadoAsignacion
 import com.example.todoslosdioses.model.prueba.asignacion.toDomain
 import com.example.todoslosdioses.model.prueba.resultado.Resultado
 import com.example.todoslosdioses.model.prueba.resultado.toDocument
+import com.example.todoslosdioses.model.prueba.toDocument
 import com.example.todoslosdioses.model.prueba.toDomain
+import com.example.todoslosdioses.model.user.toDocument
 import com.example.todoslosdioses.registrarLog
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.firestore.firestore
@@ -15,6 +17,18 @@ import dev.gitlive.firebase.firestore.firestore
 class FirestorePruebaRepository : PruebaRepository {
 
     private val collection = Firebase.firestore.collection(Collections.PRUEBAS)
+
+    override suspend fun createPrueba(prueba: PruebaBase): Result<PruebaBase> {
+        return try {
+            collection.document.set(prueba.toDocument())
+            Result.success(prueba)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            registrarLog("FirestoreUserRepo", "Error en createUser: ${e.message}")
+            Result.failure(e)
+        }
+    }
 
     //pruebas/{id}/asignacion/{humanoId} en estado pendiente
     override suspend fun getPruebasPendientes(humanoId: String): Result<List<PruebaBase>> {

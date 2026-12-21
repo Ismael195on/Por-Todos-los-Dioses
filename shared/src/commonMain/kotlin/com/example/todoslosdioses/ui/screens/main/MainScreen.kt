@@ -26,6 +26,7 @@ fun MainScreen(
     onVerHumanosClick: () -> Unit = {},
     onVerPruebasClick: () -> Unit = {},
     onVerAtributosClick: () -> Unit = {},
+    onCrearPruebaClick: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
 
@@ -65,6 +66,14 @@ fun MainScreen(
                     Text("Panel del dios: lista de sus humanos protegidos")
                 }
 
+                Spacer(Modifier.padding(16.dp))
+
+                Button(
+                    onClick = onCrearPruebaClick,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Panel del dios: crear prueba")
+                }
             }
         }
         //Si es Humano aparecen las tareas por hacer

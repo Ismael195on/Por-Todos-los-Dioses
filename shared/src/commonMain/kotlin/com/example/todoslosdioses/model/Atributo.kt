@@ -1,11 +1,11 @@
 package com.example.todoslosdioses.model
 
-enum class Atributo(val firestoreValue: String) {
-    SABIDURIA("sabiduria"),
-    NOBLEZA("nobleza"),
-    VIRTUD("virtud"),
-    MALDAD("maldad"),
-    AUDACIA("audacia");
+enum class Atributo(val firestoreValue: String, val etiqueta: String) {
+    SABIDURIA("sabiduria", "Sabiduria"),
+    NOBLEZA("nobleza", "Nobleza"),
+    VIRTUD("virtud", "Virtud"),
+    MALDAD("maldad", "Maldad"),
+    AUDACIA("audacia", "Audacia");
 
     companion object {
         fun fromFirestore(value: String?): Atributo =
