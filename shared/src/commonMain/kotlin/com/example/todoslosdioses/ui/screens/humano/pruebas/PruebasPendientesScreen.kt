@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.todoslosdioses.model.prueba.PruebaBase
+import com.example.todoslosdioses.model.prueba.tipo.OraculoEleccion
 import com.example.todoslosdioses.model.prueba.tipo.PruebaPuntual
 
 @Composable
@@ -97,7 +98,7 @@ private fun PruebaCard(
     prueba: PruebaBase,
     onClick: () -> Unit
 ) {
-    val sePuedeResolver = prueba is PruebaPuntual
+    val sePuedeResolver = prueba is PruebaPuntual || prueba is OraculoEleccion
 
     Card(
         onClick = onClick,

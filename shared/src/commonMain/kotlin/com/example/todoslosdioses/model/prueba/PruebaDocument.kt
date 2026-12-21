@@ -19,6 +19,7 @@ data class PruebaDocument(
     val porcentajePalabrasMinimo: Double? = null,
     val valoracionObjetivo: Double? = null,
     val opcionCorrecta: String? = null,
+    val opcionErronea: String? = null,
     val descripcionOrPregunta: String = "",
     val destinoAcierto: Double = 0.0,
     val destinoFallo: Double = 0.0
@@ -52,7 +53,8 @@ fun PruebaDocument.toDomain(): PruebaBase = when (PruebaTipo.fromFirestore(tipo)
         destinoAcierto = destinoAcierto,
         destinoFallo = destinoFallo,
         atributo = Atributo.fromFirestore(atributo),
-        opcionCorrecta = opcionCorrecta.orEmpty()
+        opcionCorrecta = opcionCorrecta.orEmpty(),
+        opcionErronea = opcionErronea.orEmpty()
     )
     PruebaTipo.PUNTUAL -> PruebaPuntual(
         id = id,
@@ -92,6 +94,7 @@ fun PruebaBase.toDocument(): PruebaDocument = when (this) {
         tipo = PruebaTipo.ORACULO_ELECCION.firestoreValue,
         atributo = atributo.firestoreValue,
         opcionCorrecta = opcionCorrecta,
+        opcionErronea = opcionErronea,
         descripcionOrPregunta = descripcionOrPregunta,
         destinoAcierto = destinoAcierto,
         destinoFallo = destinoFallo
