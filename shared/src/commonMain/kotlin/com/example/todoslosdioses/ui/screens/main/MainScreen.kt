@@ -38,6 +38,7 @@ fun MainScreen(
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState,
     onVerPruebas: () -> Unit,
+    onMatarClick: () -> Unit
 ) {
     val usuario = Sesion.usuarioActual
 
@@ -88,88 +89,98 @@ fun MainScreen(
 
         if (usuario != null) {
 
-            Row(
-                verticalAlignment = Alignment.CenterVertically
+            Column(
+                verticalArrangement = Arrangement.SpaceAround
             ) {
-                Box(
-                    modifier = Modifier.size(220.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    when {
-                        selectedImageBytes != null -> {
-                            AsyncImage(
-                                model = selectedImageBytes,
-                                contentDescription = "Imagen seleccionada",
-                                modifier = Modifier.fillMaxSize(),
-                                contentScale = ContentScale.Crop
-                            )
+                Text(
+                    text = "Usa el menú para acceder a las opciones disponibles.",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Row() {
+                    Box(
+                        modifier = Modifier.size(220.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        when {
+                            selectedImageBytes != null -> {
+                                AsyncImage(
+                                    model = selectedImageBytes,
+                                    contentDescription = "Imagen seleccionada",
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentScale = ContentScale.Crop
+                                )
+                            }
+
+                            remoteImageUrl != null -> {
+                                AsyncImage(
+                                    model = remoteImageUrl,
+                                    contentDescription = "Imagen remota de Cloudinary",
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentScale = ContentScale.Crop
+                                )
+                            }
+
+                            else -> {
+                                Text("No hay imagen seleccionada")
+                            }
                         }
 
-                        remoteImageUrl != null -> {
-                            AsyncImage(
-                                model = remoteImageUrl,
-                                contentDescription = "Imagen remota de Cloudinary",
-                                modifier = Modifier.fillMaxSize(),
-                                contentScale = ContentScale.Crop
-                            )
-                        }
-
-                        else -> {
-                            Text("No hay imagen seleccionada")
+                        if (isUploading) {
+                            CircularProgressIndicator()
                         }
                     }
 
-                    if (isUploading) {
-                        CircularProgressIndicator()
-                    }
-                }
+                    Column(
+                        modifier = Modifier.padding(start = 24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = "Bienvenid@ ${usuario.name}",
+                            style = MaterialTheme.typography.headlineMedium,
+                            fontWeight = FontWeight.Bold
+                        )
 
-                Column(
-                    modifier = Modifier.padding(start = 24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        text = "Bienvenid@ ${usuario.name}",
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.Bold
-                    )
+                        if (usuario.rol != RolTipo.DIOS) {
+                            Spacer(modifier = Modifier.height(16.dp))
 
-                    if (usuario.rol != RolTipo.DIOS) {
+                            val nombreDios = diosProtector?.name ?: "Sin dios protector"
+                            Text("Tu Dios protector: $nombreDios")
+
+                            val fotoDios = diosProtector?.fotoUrl
+                            if (!fotoDios.isNullOrBlank()) {
+                                Spacer(modifier = Modifier.height(8.dp))
+                                AsyncImage(
+                                    model = fotoDios,
+                                    contentDescription = "Foto del dios protector",
+                                    modifier = Modifier.size(120.dp),
+                                    contentScale = ContentScale.Crop
+                                )
+                            }
+                        }
+
                         Spacer(modifier = Modifier.height(16.dp))
 
-                        val nombreDios = diosProtector?.name ?: "Sin dios protector"
-                        Text("Tu Dios protector: $nombreDios")
-
-                        val fotoDios = diosProtector?.fotoUrl
-                        if (!fotoDios.isNullOrBlank()) {
-                            Spacer(modifier = Modifier.height(8.dp))
-                            AsyncImage(
-                                model = fotoDios,
-                                contentDescription = "Foto del dios protector",
-                                modifier = Modifier.size(120.dp),
-                                contentScale = ContentScale.Crop
-                            )
+                        Button(onClick = onCambiarPassClick) {
+                            Text("Cambiar contraseña")
                         }
-                    }
 
-                    Spacer(modifier = Modifier.height(16.dp))
+                        Spacer(modifier = Modifier.height(8.dp))
 
-                    Button(onClick = onCambiarPassClick) {
-                        Text("Cambiar contraseña")
+                        Column() {
+                            if (usuario.rol == RolTipo.DIOS && usuario.name.contains("Hades")) {
+                                Button(
+                                    onClick = onMatarClick
+                                ) {
+                                    Text("Matar humano(s)")
+                                }
+                            }
+                        }
                     }
                 }
             }
-
-            //Se eliminaron todos los botones y se trasladaron
-            //al ModelDrawer
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            Text(
-                text = "Usa el menú para acceder a las opciones disponibles.",
-                style = MaterialTheme.typography.bodyMedium
-            )
-
         }
     }
 }
