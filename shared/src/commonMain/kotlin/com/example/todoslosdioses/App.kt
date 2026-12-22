@@ -17,6 +17,7 @@ import com.example.todoslosdioses.ui.screens.helpers.Sesion
 data class TopBarActions(
     val onVerAtributosClick: () -> Unit = {},
     val onVerDestinoClick: () -> Unit = {},
+    val onVerParametrosClick: () -> Unit = {},
     val onVerHumanosClick: () -> Unit = {},
     val onVerPruebasClick: () -> Unit = {},
     val onAsignarPruebaClick: () -> Unit = {},
@@ -43,6 +44,7 @@ fun App(
     val actions = TopBarActions(
         onVerAtributosClick = { navController.navigate(Destinations.DIOS_ATRIBUTOS) },
         onVerDestinoClick = { navController.navigate(Destinations.MI_DESTINO) },
+        onVerParametrosClick = { navController.navigate(Destinations.PARAMETROS) },
         onVerHumanosClick = { navController.navigate(Destinations.HUMANOS_LIST) },
         onVerPruebasClick = { navController.navigate(Destinations.PRUEBAS_PENDIENTES) },
         onAsignarPruebaClick = { navController.navigate(Destinations.ASIGNAR_PRUEBA) },
