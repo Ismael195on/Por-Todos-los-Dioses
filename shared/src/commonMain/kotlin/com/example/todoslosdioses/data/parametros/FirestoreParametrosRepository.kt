@@ -67,14 +67,7 @@ class FirestoreParametrosRepository : ParametrosRepository {
         field: String,
         default: Double
     ): Double = runCatching {
-        when (val raw = get<Any?>(field)) {
-            is Double -> raw
-            is Float -> raw.toDouble()
-            is Long -> raw.toDouble()
-            is Int -> raw.toDouble()
-            is Number -> raw.toDouble()
-            else -> default
-        }
+        get<Double?>(field) ?: default
     }.getOrDefault(default)
 
     private fun DocumentSnapshot.getStringOrDefault(
