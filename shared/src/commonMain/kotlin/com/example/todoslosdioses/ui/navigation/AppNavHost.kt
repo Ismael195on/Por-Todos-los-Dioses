@@ -1,5 +1,6 @@
 package com.example.todoslosdioses.ui.navigation
 
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
@@ -41,6 +42,7 @@ object Destinations {
 fun AppNavHost(
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController(),
+    snackbarHostState: SnackbarHostState,
     cloudinaryViewModel: CloudinaryViewModel? = null,
     onPickFromGallery: () -> Unit = {},
     onPickFromCamera: (() -> Unit)? = null)
@@ -62,12 +64,15 @@ fun AppNavHost(
             LoginScreen(
                 onRegistroClick = { navController.popBackStack() },
                 onLoginSuccess = {
+                    Sesion.avisoPendientes = false
                     navController.navigate(Destinations.MAIN)
                 }
             )
         }
         composable(Destinations.MAIN) {
             MainScreen(
+                snackbarHostState = snackbarHostState,
+                onVerPruebas = { navController.navigate(Destinations.PRUEBAS_PENDIENTES) },
                 onCambiarPassClick = { navController.navigate(Destinations.CAMBIAR_PASS) }
             )
         }

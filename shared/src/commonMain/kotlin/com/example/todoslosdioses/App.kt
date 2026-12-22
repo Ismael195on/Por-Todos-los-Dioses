@@ -4,8 +4,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import com.example.todoslosdioses.ui.theme.TodosLosDiosesTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
@@ -37,6 +40,7 @@ fun App(
     topBar: @Composable (TopBarActions) -> Unit = {}
 ) {
     val navController = rememberNavController()
+    val snackbarHostState = remember { SnackbarHostState() }
     val entradaActual by navController.currentBackStackEntryAsState()
     val rutaActual = entradaActual?.destination?.route
 
@@ -65,11 +69,13 @@ fun App(
     TodosLosDiosesTheme {
         Scaffold(
             modifier = Modifier.fillMaxSize(),
-            topBar = { topBar(actions) }
+            topBar = { topBar(actions) },
+            snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
         ) { innerPadding ->
             AppNavHost(
                 navController = navController,
                 modifier = Modifier.padding(innerPadding),
+                snackbarHostState = snackbarHostState,
                 cloudinaryViewModel = cloudinaryViewModel,
                 onPickFromGallery = onPickFromGallery,
                 onPickFromCamera = onPickFromCamera

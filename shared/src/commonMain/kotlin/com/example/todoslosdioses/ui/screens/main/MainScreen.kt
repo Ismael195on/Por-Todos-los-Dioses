@@ -13,6 +13,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -33,6 +36,8 @@ fun MainScreen(
     viewModel: MainViewModel = viewModel { MainViewModel() },
     onCambiarPassClick: () -> Unit = {},
     modifier: Modifier = Modifier,
+    snackbarHostState: SnackbarHostState,
+    onVerPruebas: () -> Unit,
 ) {
     val usuario = Sesion.usuarioActual
 
@@ -40,9 +45,33 @@ fun MainScreen(
     val remoteImageUrl by viewModel.remoteImageUrl.collectAsState()
     val isUploading by viewModel.isUploading.collectAsState()
     val diosProtector by viewModel.diosProtector.collectAsState()
+    val numPendientes by viewModel.numPendientes.collectAsState()
 
     LaunchedEffect(Unit) {
         viewModel.cargarDatos()
+    }
+
+    //Lo meto en otro Launched porque probando tardaba en cargar la pantalla, pregunte a la IA y es que hasta que no carga el repositorio no carga
+    //Me recomendo meterlo en otro LaunchedEffect para que se carge en paralelo y no atrase toda la pantalla
+    LaunchedEffect(numPendientes) {
+        if (numPendientes > 0 && !Sesion.avisoPendientes) {
+            Sesion.avisoPendientes = true
+
+            val mensaje = if (numPendientes == 1) {
+                "Tienes 1 prueba pendiente"
+            } else {
+                "Tienes $numPendientes pruebas pendientes"
+            }
+
+            val resultado = snackbarHostState.showSnackbar(
+                message = mensaje,
+                actionLabel = "Ver",
+                duration = SnackbarDuration.Long
+            )
+            if (resultado == SnackbarResult.ActionPerformed) {
+                onVerPruebas()
+            }
+        }
     }
 
     Column(
