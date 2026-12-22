@@ -31,6 +31,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.todoslosdioses.model.user.characters.Humano
+import com.example.todoslosdioses.ui.util.texto
+import java.util.Date
 
 @Composable
 fun HumanosListMuertosScreen(
@@ -192,7 +194,7 @@ private fun HumanoItem(humano: Humano) {
                 style = MaterialTheme.typography.bodyMedium
             )
             Text(
-                text = "Fecha de fallecimiento: ${humano.fechaMuerte}",
+                text = "Fecha de fallecimiento: ${humano.fechaMuerte?.texto() ?: "Desconocida"}",
                 style = MaterialTheme.typography.bodyMedium
             )
         }

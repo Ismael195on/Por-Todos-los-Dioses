@@ -252,6 +252,7 @@ fun AndroidApp(
             topBar = { actions ->
                 onVerAtributosClick = actions.onVerAtributosClick
                 onVerHumanosClick = actions.onVerHumanosClick
+                onVerFalleciodsClick = actions.onVerFalleciodsClick
                 onVerParametrosClick = actions.onVerParametrosClick
                 onVerDestinoClick = actions.onVerDestinoClick
                 onVerPruebasClick = actions.onVerPruebasClick
