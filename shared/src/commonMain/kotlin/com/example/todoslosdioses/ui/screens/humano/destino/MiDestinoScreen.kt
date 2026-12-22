@@ -115,7 +115,7 @@ private fun DestinoCard(destino: Double) {
 }
 
 @Composable
-private fun CaracteristicaBarra(atributo: Atributo, valor: Int) {
+fun CaracteristicaBarra(atributo: Atributo, valor: Int) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),

@@ -7,6 +7,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.todoslosdioses.model.user.characters.Humano
 import com.example.todoslosdioses.ui.screens.cloudinary.CloudinaryScreen
 import com.example.todoslosdioses.ui.screens.cloudinary.CloudinaryViewModel
 import com.example.todoslosdioses.ui.screens.dios.editarAtributos.EditarAtributosDiosScreen
@@ -21,6 +22,7 @@ import com.example.todoslosdioses.ui.screens.purebas.create.CreatePruebasScreen
 import com.example.todoslosdioses.ui.screens.registro.RegistroScreen
 import com.example.todoslosdioses.ui.screens.humano.resolver.ResolverPruebaScreen
 import com.example.todoslosdioses.ui.screens.cambiarPass.CambiarPassScreen
+import com.example.todoslosdioses.ui.screens.humano.muerto.ResumenVidaScreen
 import com.example.todoslosdioses.ui.screens.parametros.ParametrosScreen
 
 object Destinations {
@@ -71,11 +73,16 @@ fun AppNavHost(
             )
         }
         composable(Destinations.MAIN) {
-            MainScreen(
-                snackbarHostState = snackbarHostState,
-                onVerPruebas = { navController.navigate(Destinations.PRUEBAS_PENDIENTES) },
-                onCambiarPassClick = { navController.navigate(Destinations.CAMBIAR_PASS) }
-            )
+            val usuario = Sesion.usuarioActual
+            if (usuario is Humano && !usuario.estaVivo) {
+                ResumenVidaScreen()
+            } else {
+                MainScreen(
+                    snackbarHostState = snackbarHostState,
+                    onVerPruebas = { navController.navigate(Destinations.PRUEBAS_PENDIENTES) },
+                    onCambiarPassClick = { navController.navigate(Destinations.CAMBIAR_PASS) }
+                )
+            }
         }
         composable(Destinations.PRUEBAS_PENDIENTES) {
             PruebasPendientesScreen(
