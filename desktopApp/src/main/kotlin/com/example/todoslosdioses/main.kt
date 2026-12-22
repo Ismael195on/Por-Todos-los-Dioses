@@ -126,6 +126,13 @@ private fun TopBarDesktop(
                                 }
                             )
                             DropdownMenuItem(
+                                text = { Text("Ver humanos fallecidos") },
+                                onClick = {
+                                    accionesAbierto = false
+                                    actions.onVerFalleciodsClick()
+                                }
+                            )
+                            DropdownMenuItem(
                                 text = { Text("Ver parámetros") },
                                 onClick = {
                                     accionesAbierto = false
