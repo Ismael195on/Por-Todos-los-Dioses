@@ -3,10 +3,8 @@
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -25,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
@@ -38,7 +37,7 @@ fun MainScreen(
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState,
     onVerPruebas: () -> Unit,
-    onMatarClick: () -> Unit
+    onMatarClick: () -> Unit,
 ) {
     val usuario = Sesion.usuarioActual
 
@@ -52,8 +51,8 @@ fun MainScreen(
         viewModel.cargarDatos()
     }
 
-    //Lo meto en otro Launched porque probando tardaba en cargar la pantalla, pregunte a la IA y es que hasta que no carga el repositorio no carga
-    //Me recomendo meterlo en otro LaunchedEffect para que se carge en paralelo y no atrase toda la pantalla
+    //Va en otro LaunchedEffect porque cargarDatos() no espera a Firestore:
+    //al entrar numPendientes vale 0, y este se ejecuta cuando llega el número de verdad
     LaunchedEffect(numPendientes) {
         if (numPendientes > 0 && !Sesion.avisoPendientes) {
             Sesion.avisoPendientes = true
@@ -90,97 +89,93 @@ fun MainScreen(
         if (usuario != null) {
 
             Column(
-                verticalArrangement = Arrangement.SpaceAround
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                Text(
-                    text = "Usa el menú para acceder a las opciones disponibles.",
-                    style = MaterialTheme.typography.bodyMedium
-                )
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                Row() {
-                    Box(
-                        modifier = Modifier.size(220.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        when {
-                            selectedImageBytes != null -> {
-                                AsyncImage(
-                                    model = selectedImageBytes,
-                                    contentDescription = "Imagen seleccionada",
-                                    modifier = Modifier.fillMaxSize(),
-                                    contentScale = ContentScale.Crop
-                                )
-                            }
-
-                            remoteImageUrl != null -> {
-                                AsyncImage(
-                                    model = remoteImageUrl,
-                                    contentDescription = "Imagen remota de Cloudinary",
-                                    modifier = Modifier.fillMaxSize(),
-                                    contentScale = ContentScale.Crop
-                                )
-                            }
-
-                            else -> {
-                                Text("No hay imagen seleccionada")
-                            }
+                Box(
+                    modifier = Modifier.size(160.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    when {
+                        selectedImageBytes != null -> {
+                            AsyncImage(
+                                model = selectedImageBytes,
+                                contentDescription = "Imagen seleccionada",
+                                modifier = Modifier.fillMaxSize(),
+                                contentScale = ContentScale.Crop
+                            )
                         }
 
-                        if (isUploading) {
-                            CircularProgressIndicator()
+                        remoteImageUrl != null -> {
+                            AsyncImage(
+                                model = remoteImageUrl,
+                                contentDescription = "Imagen remota de Cloudinary",
+                                modifier = Modifier.fillMaxSize(),
+                                contentScale = ContentScale.Crop
+                            )
+                        }
+
+                        else -> {
+                            Text("No hay imagen seleccionada")
                         }
                     }
 
-                    Column(
-                        modifier = Modifier.padding(start = 24.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(
-                            text = "Bienvenid@ ${usuario.name}",
-                            style = MaterialTheme.typography.headlineMedium,
-                            fontWeight = FontWeight.Bold
-                        )
+                    if (isUploading) {
+                        CircularProgressIndicator()
+                    }
+                }
 
-                        if (usuario.rol != RolTipo.DIOS) {
-                            Spacer(modifier = Modifier.height(16.dp))
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = "Bienvenid@ ${usuario.name}",
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center
+                    )
 
-                            val nombreDios = diosProtector?.name ?: "Sin dios protector"
-                            Text("Tu Dios protector: $nombreDios")
-
-                            val fotoDios = diosProtector?.fotoUrl
-                            if (!fotoDios.isNullOrBlank()) {
-                                Spacer(modifier = Modifier.height(8.dp))
-                                AsyncImage(
-                                    model = fotoDios,
-                                    contentDescription = "Foto del dios protector",
-                                    modifier = Modifier.size(120.dp),
-                                    contentScale = ContentScale.Crop
-                                )
-                            }
-                        }
-
+                    if (usuario.rol != RolTipo.DIOS) {
                         Spacer(modifier = Modifier.height(16.dp))
 
-                        Button(onClick = onCambiarPassClick) {
-                            Text("Cambiar contraseña")
-                        }
+                        val nombreDios = diosProtector?.name ?: "Sin dios protector"
+                        Text("Tu Dios protector: $nombreDios")
 
+                        val fotoDios = diosProtector?.fotoUrl
+                        if (!fotoDios.isNullOrBlank()) {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            AsyncImage(
+                                model = fotoDios,
+                                contentDescription = "Foto del dios protector",
+                                modifier = Modifier.size(120.dp),
+                                contentScale = ContentScale.Crop
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    Button(onClick = onCambiarPassClick) {
+                        Text("Cambiar contraseña")
+                    }
+
+                    //Solo Hades puede matar humanos
+                    if (usuario.rol == RolTipo.DIOS && usuario.name.contains("Hades")) {
                         Spacer(modifier = Modifier.height(8.dp))
 
-                        Column() {
-                            if (usuario.rol == RolTipo.DIOS && usuario.name.contains("Hades")) {
-                                Button(
-                                    onClick = onMatarClick
-                                ) {
-                                    Text("Matar humano(s)")
-                                }
-                            }
+                        Button(onClick = onMatarClick) {
+                            Text("Matar humano(s)")
                         }
                     }
                 }
             }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            Text(
+                text = "Usa el menú para acceder a las opciones disponibles.",
+                style = MaterialTheme.typography.bodyMedium
+            )
         }
     }
 }

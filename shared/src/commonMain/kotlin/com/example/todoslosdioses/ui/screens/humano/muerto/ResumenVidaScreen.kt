@@ -14,6 +14,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -28,6 +29,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
+import com.example.todoslosdioses.model.user.characters.Humano
 import com.example.todoslosdioses.ui.screens.humano.destino.CaracteristicaBarra
 import com.example.todoslosdioses.ui.util.texto
 import kotlin.math.roundToInt
@@ -51,6 +53,16 @@ fun ResumenVidaScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        Text(
+            text = "Resumen de tu vida",
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(MaterialTheme.colorScheme.primaryContainer)
+                .padding(16.dp)
+        )
+
         val resumenActual = resumen
         when {
             isLoading -> CircularProgressIndicator(
@@ -58,35 +70,30 @@ fun ResumenVidaScreen(
             )
 
             error != null -> {
-                Text(text = error ?: "", color = MaterialTheme.colorScheme.error)
+                Text(
+                    text = error ?: "",
+                    color = MaterialTheme.colorScheme.error
+                )
                 Button(onClick = { resumenViewModel.cargarResumen() }) {
                     Text("Reintentar")
                 }
             }
 
             resumenActual != null -> {
-                val humano = resumenActual.humano
-
-                Text(
-                    text = "${humano.name}, has muerto",
-                    style = MaterialTheme.typography.headlineMedium
-                )
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceEvenly
-                ) {
-                    FotoConNombre(humano.fotoUrl, humano.name)
-                    FotoConNombre(resumenActual.fotoDios, "Tu dios: ${resumenActual.nombreDios}")
-                }
-
                 DestinoFinalCard(resumenActual.alEliseo)
 
-                Text("Resumen de tu vida", style = MaterialTheme.typography.titleMedium)
-                Text("Fecha de la muerte: ${humano.fechaMuerte?.texto() ?: "Desconocida"}")
-                Text("Destino final: ${humano.destinoNeto.roundToInt()}")
+                VidaCard(
+                    humano = resumenActual.humano,
+                    nombreDios = resumenActual.nombreDios,
+                    fotoDios = resumenActual.fotoDios
+                )
 
-                humano.caracteristicas.toEntries().forEach { (atributo, valor) ->
+                Text(
+                    text = "Tus características",
+                    style = MaterialTheme.typography.titleMedium
+                )
+
+                resumenActual.humano.caracteristicas.toEntries().forEach { (atributo, valor) ->
                     CaracteristicaBarra(atributo, valor)
                 }
             }
@@ -94,9 +101,92 @@ fun ResumenVidaScreen(
     }
 }
 
+//Donde ha acabado
 @Composable
-private fun FotoConNombre(fotoUrl: String, nombre: String) {
+private fun DestinoFinalCard(alEliseo: Boolean) {
+    val colores = if (alEliseo) {
+        CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+    } else {
+        CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
+    }
+    val titulo = if (alEliseo) "Campos Elíseos" else "Tártaro"
+    val descripcion = if (alEliseo) {
+        "Vivirás eternamente rodeado de ninfas y efebos"
+    } else {
+        "Mejor no te contamos lo que te espera"
+    }
+
+    Card(
+        colors = colores,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Text(
+                text = "Has muerto. Tu destino final es",
+                style = MaterialTheme.typography.titleMedium
+            )
+            Text(
+                text = titulo,
+                style = MaterialTheme.typography.displaySmall
+            )
+            Text(
+                text = descripcion,
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
+    }
+}
+
+//Las dos fotos y los datos del humano
+@Composable
+private fun VidaCard(
+    humano: Humano,
+    nombreDios: String,
+    fotoDios: String
+) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(modifier = Modifier.fillMaxWidth()) {
+                FotoConNombre(
+                    fotoUrl = humano.fotoUrl,
+                    titulo = "Humano",
+                    nombre = humano.name,
+                    modifier = Modifier.weight(1f)
+                )
+                FotoConNombre(
+                    fotoUrl = fotoDios,
+                    titulo = "Dios protector",
+                    nombre = nombreDios,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+
+            FilaDato("Fecha de la muerte", humano.fechaMuerte?.texto() ?: "Desconocida")
+            FilaDato("Destino acumulado", "${humano.destinoNeto.roundToInt()}")
+        }
+    }
+}
+
+@Composable
+private fun FotoConNombre(
+    fotoUrl: String,
+    titulo: String,
+    nombre: String,
+    modifier: Modifier = Modifier
+) {
     Column(
+        modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
@@ -104,14 +194,16 @@ private fun FotoConNombre(fotoUrl: String, nombre: String) {
             AsyncImage(
                 model = fotoUrl,
                 contentDescription = "Foto de $nombre",
-                modifier = Modifier.size(120.dp).clip(CircleShape),
+                modifier = Modifier
+                    .size(100.dp)
+                    .clip(CircleShape),
                 contentScale = ContentScale.Crop
             )
         } else {
             //Sin foto: un hueco del mismo tamaño
             Box(
                 modifier = Modifier
-                    .size(120.dp)
+                    .size(100.dp)
                     .clip(CircleShape)
                     .background(MaterialTheme.colorScheme.primaryContainer),
                 contentAlignment = Alignment.Center
@@ -119,30 +211,24 @@ private fun FotoConNombre(fotoUrl: String, nombre: String) {
                 Text("Sin foto")
             }
         }
-        Text(nombre)
+        Text(
+            text = titulo,
+            style = MaterialTheme.typography.bodySmall
+        )
+        Text(
+            text = nombre,
+            style = MaterialTheme.typography.titleMedium
+        )
     }
 }
 
 @Composable
-private fun DestinoFinalCard(alEliseo: Boolean) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                text = if (alEliseo) "Campos Elíseos" else "Tártaro",
-                style = MaterialTheme.typography.displaySmall,
-                color = if (alEliseo) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.error
-                }
-            )
-            Text(
-                if (alEliseo) "Vivirás eternamente rodeado de ninfas y efebos"
-                else "Mejor no te contamos lo que te espera"
-            )
-        }
+private fun FilaDato(nombre: String, valor: String) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(nombre)
+        Text(valor)
     }
 }

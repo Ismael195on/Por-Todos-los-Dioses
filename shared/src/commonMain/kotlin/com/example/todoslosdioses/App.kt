@@ -60,6 +60,7 @@ fun App(
         onCerrarSesion = {
             Sesion.usuarioActual = null
             Sesion.emailActual = null
+            cloudinaryViewModel?.limpiar()
             navController.navigate(Destinations.REGISTRO) {
                 popUpTo(0) { inclusive = true }
             }
