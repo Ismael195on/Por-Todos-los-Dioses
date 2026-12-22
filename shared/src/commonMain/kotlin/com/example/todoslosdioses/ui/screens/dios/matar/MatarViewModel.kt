@@ -70,7 +70,6 @@ class MatarViewModel : ViewModel() {
             _error.value = null
             registrarLog(TAG, "MATAR HUMANO: '${dios.id}' intenta matar a '$humanoId'")
 
-            // Ajusta este metodo al nombre real de tu UserRepository (p. ej. matarHumano / actualizarEstadoHumano)
             repository.matarHumano(humanoId).fold(
                 onSuccess = {
                     registrarLog(TAG, "MATAR HUMANO: '$humanoId' eliminado")

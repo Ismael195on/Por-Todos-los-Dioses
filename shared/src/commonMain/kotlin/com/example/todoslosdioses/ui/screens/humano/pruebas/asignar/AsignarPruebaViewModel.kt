@@ -146,8 +146,8 @@ class AsignarPruebaViewModel : ViewModel() {
                 val asignadasOk = mutableSetOf<String>()
 
                 for (pruebaId in pruebaIds) {
-                    val humanoResult = userRepository.getRandomHumano()
-                    val humano = humanoResult.getOrNull()
+                    val humanoResult = userRepository.getHumanosProtegidos(dios.id)
+                    val humano = humanoResult.getOrNull().orEmpty().filter { it.estaVivo }.randomOrNull()
                     if (humano == null) {
                         val msg = humanoResult.exceptionOrNull()?.message ?: "sin resultado"
                         registrarLog(TAG, "ASIGNAR: no se encontró humano para '$pruebaId' ($msg)")
@@ -199,8 +199,8 @@ class AsignarPruebaViewModel : ViewModel() {
             _error.value = null
 
             try {
-                val humanosResult = userRepository.getAllHumanos()
-                val humanos = humanosResult.getOrNull()
+                val humanosResult = userRepository.getHumanosProtegidos(dios.id)
+                val humanos = humanosResult.getOrNull()?.filter { it.estaVivo }
                 if (humanos.isNullOrEmpty()) {
                     val msg = humanosResult.exceptionOrNull()?.message ?: "lista vacía"
                     registrarLog(TAG, "ASIGNAR TODOS: no se obtuvieron humanos ($msg)")

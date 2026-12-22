@@ -33,10 +33,14 @@ class CloudinaryViewModel(
 
     fun cargarFotoActual() {
         if (_selectedImageBytes.value != null) return
-        val fotoUrl = Sesion.usuarioActual?.fotoUrl.orEmpty()
-        if (fotoUrl.isNotBlank()) {
-            _remoteImageUrl.value = fotoUrl
-        }
+        _remoteImageUrl.value = Sesion.usuarioActual?.fotoUrl?.takeIf { it.isNotBlank() }
+    }
+
+    //Se llama al cerrar sesion, para que el siguiente usuario no vea la foto del anterior BUGFIX
+    fun limpiar() {
+        _selectedImageBytes.value = null
+        _remoteImageUrl.value = null
+        _statusMessage.value = null
     }
 
     fun onImageSelected(bytes: ByteArray) {
