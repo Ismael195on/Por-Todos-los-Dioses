@@ -20,5 +20,6 @@ object Sesion {
 
     //Añado a la sesion la prueba seleccionada, para moverte desde las pruebas pendientes a la pantalla de hacer las pruebas
     var pruebaSeleccionada: PruebaBase? by mutableStateOf(null)
+    var avisoPendientes = false
 }
 

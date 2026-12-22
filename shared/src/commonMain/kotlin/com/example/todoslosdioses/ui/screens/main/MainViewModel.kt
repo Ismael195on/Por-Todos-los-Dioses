@@ -2,7 +2,9 @@
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.todoslosdioses.data.FirestorePruebaRepository
 import com.example.todoslosdioses.data.FirestoreUserRepository
+import com.example.todoslosdioses.data.PruebaRepository
 import com.example.todoslosdioses.data.UserRepository
 import com.example.todoslosdioses.model.user.UserBase
 import com.example.todoslosdioses.model.user.characters.Humano
@@ -27,9 +29,14 @@ class MainViewModel(
     private val _diosProtector = MutableStateFlow<UserBase?>(null)
     val diosProtector = _diosProtector.asStateFlow()
 
+    private val pruebaRepository: PruebaRepository = FirestorePruebaRepository()
+    private val _numPendientes = MutableStateFlow(0)
+    val numPendientes = _numPendientes.asStateFlow()
+
     fun cargarDatos() {
         cargarFotoActual()
         cargarDiosProtector()
+        cargarAvisoPendientes()
     }
 
     fun cargarFotoActual() {
@@ -47,6 +54,16 @@ class MainViewModel(
 
         viewModelScope.launch {
             _diosProtector.value = userRepository.getUser(diosId).getOrNull()
+        }
+    }
+
+    fun cargarAvisoPendientes() {
+        val humano = Sesion.usuarioActual as? Humano ?: return
+        if (!humano.estaVivo || Sesion.avisoPendientes) return
+        viewModelScope.launch {
+            pruebaRepository.getPruebasPendientes(humano.id).onSuccess {listaPruebas ->
+                _numPendientes.value = listaPruebas.size
+            }
         }
     }
 }
