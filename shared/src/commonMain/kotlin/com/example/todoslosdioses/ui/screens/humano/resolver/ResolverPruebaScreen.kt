@@ -39,6 +39,7 @@ import androidx.compose.runtime.setValue
 import com.example.todoslosdioses.logic.OraculoEleccionLogica
 import com.example.todoslosdioses.model.prueba.tipo.OraculoEleccion
 import com.example.todoslosdioses.model.prueba.tipo.OraculoLibre
+import com.example.todoslosdioses.model.prueba.tipo.OraculoValoracion
 
 @Composable
 fun ResolverPruebaScreen(
@@ -101,6 +102,10 @@ fun ResolverPruebaScreen(
                     is OraculoLibre -> ContenidoLibre(
                         activo = resultado == null && !guardando,
                         onResponder = {texto -> resolverViewModel.resolverLibre(texto)}
+                    )
+                    is OraculoValoracion -> ContenidoValoracion(
+                        activo = resultado == null && !guardando,
+                        onValorar = { valor -> resolverViewModel.resolverValoracion(valor) }
                     )
                     else -> Text("Este tipo de prueba todavía no se puede resolver")
                 }
@@ -224,6 +229,42 @@ private fun ContenidoLibre(
         Button(
             onClick = { onResponder(respuesta) },
             enabled = activo && respuesta.isNotBlank(),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Responder")
+        }
+    }
+}
+
+@Composable
+private fun ContenidoValoracion(
+    activo: Boolean,
+    onValorar: (Int) -> Unit
+) {
+    var elegida by remember { mutableStateOf<Int?>(null) }
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("Valora del 1 (nada) al 5 (mucho)", style = MaterialTheme.typography.bodySmall)
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceEvenly
+        ) {
+            (1..5).forEach { valor ->
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    RadioButton(
+                        selected = elegida == valor,
+                        onClick = { elegida = valor },
+                        enabled = activo
+                    )
+                    Text("$valor")
+                }
+            }
+        }
+
+        Button(
+            onClick = { elegida?.let { onValorar(it) } },
+            enabled = activo && elegida != null,
             modifier = Modifier.fillMaxWidth()
         ) {
             Text("Responder")

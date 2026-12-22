@@ -8,11 +8,13 @@ import com.example.todoslosdioses.data.PruebaRepository
 import com.example.todoslosdioses.data.UserRepository
 import com.example.todoslosdioses.logic.OraculoEleccionLogica
 import com.example.todoslosdioses.logic.OraculoLibreLogica
+import com.example.todoslosdioses.logic.OraculoValoracionLogica
 import com.example.todoslosdioses.logic.PruebaPuntualLogica
 import com.example.todoslosdioses.model.prueba.PruebaBase
 import com.example.todoslosdioses.model.prueba.resultado.Resultado
 import com.example.todoslosdioses.model.prueba.tipo.OraculoEleccion
 import com.example.todoslosdioses.model.prueba.tipo.OraculoLibre
+import com.example.todoslosdioses.model.prueba.tipo.OraculoValoracion
 import com.example.todoslosdioses.model.prueba.tipo.PruebaPuntual
 import com.example.todoslosdioses.model.user.characters.Humano
 import com.example.todoslosdioses.registrarLog
@@ -92,6 +94,24 @@ class ResolverPruebaViewModel : ViewModel() {
             prueba,
             humano.id,
             Resultado(humanoId = humano.id, superada = superada, respuestaTexto = respuesta.trim())
+        )
+    }
+
+    fun resolverValoracion(valoracion: Int) {
+        val prueba = _prueba.value as? OraculoValoracion ?: return
+        val humano = humanoActual() ?: return
+
+        val superada = OraculoValoracionLogica.resolver(prueba, humano, valoracion)
+        registrarLog(TAG, "VALORACION: elegida $valoracion, superada = $superada")
+
+        guardarResultado(
+            prueba,
+            humano.id,
+            Resultado(
+                humanoId = humano.id,
+                superada = superada,
+                valoracionElegida = valoracion.toDouble()
+            )
         )
     }
 
