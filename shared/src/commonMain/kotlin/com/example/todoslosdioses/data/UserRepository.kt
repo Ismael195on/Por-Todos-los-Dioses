@@ -21,6 +21,9 @@ interface UserRepository {
     // Humano aleatorio
     suspend fun getRandomHumano(): Result<Humano?> // temp '?'
     suspend fun getAllHumanos(): Result<List<Humano>>
+
+    suspend fun getHumanosByEstado(estaVivo: Boolean): Result<List<Humano>>
+
     //Cambiar el destino del humano
     suspend fun actualizarDestino(humanoId: String, destino: Double): Result<Unit>
     //Recoger humanos protegidos por un dios
@@ -31,4 +34,6 @@ interface UserRepository {
     suspend fun updateCaracteristicaDios(diosId: String, atributo: Atributo, nuevoValor: Int): Result<Unit>
 
     suspend fun updateFotoPerfil(userId: String, fotoUrl: String): Result<Unit>
+
+    suspend fun matarHumano(humanoId: String): Result<Unit>
 }
