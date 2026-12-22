@@ -42,6 +42,7 @@ import com.example.todoslosdioses.ui.screens.cloudinary.CloudinaryViewModel
 import com.example.todoslosdioses.ui.screens.helpers.Sesion
 import kotlinx.coroutines.launch
 import java.io.ByteArrayOutputStream
+import com.example.todoslosdioses.model.user.characters.Humano
 
 class MainActivity : ComponentActivity() {
     private val cloudinaryViewModel: CloudinaryViewModel by viewModels()
@@ -83,7 +84,8 @@ fun AndroidApp(
 
     val usuario = Sesion.usuarioActual
     val esDios = usuario?.rol == RolTipo.DIOS
-    val esHumano = usuario?.rol == RolTipo.HUMANO
+    val esHumano = usuario is Humano && usuario.estaVivo
+    val estaMuerto = usuario is Humano && !usuario.estaVivo
 
     val galleryLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
@@ -191,22 +193,24 @@ fun AndroidApp(
                     }
 
                     if (usuario != null) {
-                        NavigationDrawerItem(
-                            label = { Text("Editar foto de perfil") },
-                            selected = false,
-                            onClick = {
-                                onEditarFotoPerfilClick()
-                                scope.launch { drawerState.close() }
-                            }
-                        )
-                        NavigationDrawerItem(
-                            label = { Text("Cambiar contraseña") },
-                            selected = false,
-                            onClick = {
-                                onCambiarPassClick()
-                                scope.launch { drawerState.close() }
-                            }
-                        )
+                        if (!estaMuerto) {
+                            NavigationDrawerItem(
+                                label = { Text("Editar foto de perfil") },
+                                selected = false,
+                                onClick = {
+                                    onEditarFotoPerfilClick()
+                                    scope.launch { drawerState.close() }
+                                }
+                            )
+                            NavigationDrawerItem(
+                                label = { Text("Cambiar contraseña") },
+                                selected = false,
+                                onClick = {
+                                    onCambiarPassClick()
+                                    scope.launch { drawerState.close() }
+                                }
+                            )
+                        }
                         NavigationDrawerItem(
                             label = { Text("Cerrar sesión") },
                             selected = false,

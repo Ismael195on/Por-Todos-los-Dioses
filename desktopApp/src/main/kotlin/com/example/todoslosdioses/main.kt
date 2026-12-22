@@ -26,6 +26,7 @@ import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import com.example.todoslosdioses.data.initFirebase
 import com.example.todoslosdioses.model.user.RolTipo
+import com.example.todoslosdioses.model.user.characters.Humano
 import com.example.todoslosdioses.ui.screens.cloudinary.CloudinaryViewModel
 import com.example.todoslosdioses.ui.screens.helpers.Sesion
 import java.awt.FileDialog
@@ -63,8 +64,8 @@ private fun pickImageFile(): File? {
     dialog.filenameFilter = FilenameFilter { _, name ->
         val lower = name.lowercase()
         lower.endsWith(".jpg") || lower.endsWith(".jpeg") ||
-            lower.endsWith(".png") || lower.endsWith(".webp") ||
-            lower.endsWith(".gif")
+                lower.endsWith(".png") || lower.endsWith(".webp") ||
+                lower.endsWith(".gif")
     }
     dialog.isVisible = true
     val fileName = dialog.file ?: return null
@@ -78,7 +79,8 @@ private fun TopBarDesktop(
 ) {
     val usuario = Sesion.usuarioActual
     val esDios = usuario?.rol == RolTipo.DIOS
-    val esHumano = usuario?.rol == RolTipo.HUMANO
+    val esHumano = usuario is Humano && usuario.estaVivo
+    val estaMuerto = usuario is Humano && !usuario.estaVivo
     var accionesAbierto by remember { mutableStateOf(false) }
     var opcionesAbierto by remember { mutableStateOf(false) }
 
@@ -99,68 +101,69 @@ private fun TopBarDesktop(
             Spacer(modifier = Modifier.width(20.dp))
             Text(text = "|", color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(modifier = Modifier.width(8.dp))
-
-            Box {
-                TextButton(onClick = { accionesAbierto = true }) {
-                    Text("Acciones ▾")
-                }
-                DropdownMenu(
-                    expanded = accionesAbierto,
-                    onDismissRequest = { accionesAbierto = false }
-                ) {
-                    if (esDios) {
-                        DropdownMenuItem(
-                            text = { Text("Ver mis atributos") },
-                            onClick = {
-                                accionesAbierto = false
-                                actions.onVerAtributosClick()
-                            }
-                        )
-                        DropdownMenuItem(
-                            text = { Text("Ver humanos protegidos") },
-                            onClick = {
-                                accionesAbierto = false
-                                actions.onVerHumanosClick()
-                            }
-                        )
-                        DropdownMenuItem(
-                            text = { Text("Ver parámetros") },
-                            onClick = {
-                                accionesAbierto = false
-                                actions.onVerParametrosClick()
-                            }
-                        )
-                        DropdownMenuItem(
-                            text = { Text("Crear Prueba") },
-                            onClick = {
-                                accionesAbierto = false
-                                actions.onCrearPruebaClick()
-                            }
-                        )
-                        DropdownMenuItem(
-                            text = { Text("Asignar Prueba") },
-                            onClick = {
-                                accionesAbierto = false
-                                actions.onAsignarPruebaClick()
-                            }
-                        )
+            if (!estaMuerto) {
+                Box {
+                    TextButton(onClick = { accionesAbierto = true }) {
+                        Text("Acciones ▾")
                     }
+                    DropdownMenu(
+                        expanded = accionesAbierto,
+                        onDismissRequest = { accionesAbierto = false }
+                    ) {
+                        if (esDios) {
+                            DropdownMenuItem(
+                                text = { Text("Ver mis atributos") },
+                                onClick = {
+                                    accionesAbierto = false
+                                    actions.onVerAtributosClick()
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Ver humanos protegidos") },
+                                onClick = {
+                                    accionesAbierto = false
+                                    actions.onVerHumanosClick()
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Ver parámetros") },
+                                onClick = {
+                                    accionesAbierto = false
+                                    actions.onVerParametrosClick()
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Crear Prueba") },
+                                onClick = {
+                                    accionesAbierto = false
+                                    actions.onCrearPruebaClick()
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Asignar Prueba") },
+                                onClick = {
+                                    accionesAbierto = false
+                                    actions.onAsignarPruebaClick()
+                                }
+                            )
+                        }
 
-                    if (esHumano) {
-                        DropdownMenuItem(
-                            text = { Text("Mis pruebas pendientes") },
-                            onClick = {
-                                accionesAbierto = false
-                                actions.onVerPruebasClick()
-                            }
-                        )
-                        DropdownMenuItem(
-                            text = { Text("Mi destino") },
-                            onClick = {
-                                accionesAbierto = false
-                                actions.onVerDestinoClick()
-                            }
-                        )
+                        if (esHumano) {
+                            DropdownMenuItem(
+                                text = { Text("Mis pruebas pendientes") },
+                                onClick = {
+                                    accionesAbierto = false
+                                    actions.onVerPruebasClick()
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Mi destino") },
+                                onClick = {
+                                    accionesAbierto = false
+                                    actions.onVerDestinoClick()
+                                }
+                            )
+                        }
                     }
                 }
             }
@@ -171,24 +174,28 @@ private fun TopBarDesktop(
                 TextButton(onClick = { opcionesAbierto = true }) {
                     Text("Opciones ▾")
                 }
+
                 DropdownMenu(
                     expanded = opcionesAbierto,
                     onDismissRequest = { opcionesAbierto = false }
                 ) {
-                    DropdownMenuItem(
-                        text = { Text("Editar foto de perfil") },
-                        onClick = {
-                            opcionesAbierto = false
-                            actions.onEditarFotoPerfilClick()
-                        }
-                    )
-                    DropdownMenuItem(
-                        text = { Text("Cambiar contraseña") },
-                        onClick = {
-                            opcionesAbierto = false
-                            actions.onCambiarPassClick()
-                        }
-                    )
+                    if (!estaMuerto) {
+                        DropdownMenuItem(
+                            text = { Text("Editar foto de perfil") },
+                            onClick = {
+                                opcionesAbierto = false
+                                actions.onEditarFotoPerfilClick()
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Cambiar contraseña") },
+                            onClick = {
+                                opcionesAbierto = false
+                                actions.onCambiarPassClick()
+                            }
+                        )
+                    }
+
                     DropdownMenuItem(
                         text = { Text("Cerrar sesión") },
                         onClick = {
@@ -205,7 +212,6 @@ private fun TopBarDesktop(
                     )
                 }
             }
-
             val onVolverClick = actions.onVolverClick
             if (onVolverClick != null) {
                 TextButton(onClick = onVolverClick) {
@@ -217,3 +223,4 @@ private fun TopBarDesktop(
         HorizontalDivider()
     }
 }
+

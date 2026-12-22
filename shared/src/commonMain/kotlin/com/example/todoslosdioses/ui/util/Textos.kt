@@ -2,6 +2,9 @@ package com.example.todoslosdioses.ui.util
 
 import com.example.todoslosdioses.model.Atributo
 import com.example.todoslosdioses.model.prueba.PruebaTipo
+import dev.gitlive.firebase.firestore.Timestamp
+import java.text.SimpleDateFormat
+import java.util.Date
 
 //Basicamente para hacer mi tarea, aqui estan los textos para los enum class, para enseñar a usuarios
 
@@ -21,3 +24,7 @@ fun PruebaTipo.texto(): String = when (this) {
     PruebaTipo.ORACULO_VALORACION -> "Oráculo · valoración"
     PruebaTipo.ORACULO_ELECCION -> "Oráculo · elección"
 }
+
+//Firestore guarda segundos y Date usa milisegundos, por eso el * 1000
+fun Timestamp.texto(): String =
+    SimpleDateFormat("dd/MM/yyyy").format(Date(seconds * 1000))
