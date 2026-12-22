@@ -21,6 +21,7 @@ import com.example.todoslosdioses.ui.screens.purebas.create.CreatePruebasScreen
 import com.example.todoslosdioses.ui.screens.registro.RegistroScreen
 import com.example.todoslosdioses.ui.screens.humano.resolver.ResolverPruebaScreen
 import com.example.todoslosdioses.ui.screens.cambiarPass.CambiarPassScreen
+import com.example.todoslosdioses.ui.screens.parametros.ParametrosScreen
 
 object Destinations {
     const val REGISTRO = "registro"
@@ -35,7 +36,7 @@ object Destinations {
     const val CLOUDINARY = "cloudinary"
     const val MI_DESTINO = "miDestino"
     const val CAMBIAR_PASS = "cambiarPass"
-
+    const val PARAMETROS = "parametros"
 }
 
 @Composable
@@ -129,6 +130,12 @@ fun AppNavHost(
 
         composable(Destinations.MI_DESTINO) {
             MiDestinoScreen()
+        }
+
+        composable(Destinations.PARAMETROS) {
+            ParametrosScreen(
+                onVolverClick = { navController.popBackStack() }
+            )
         }
     }
 

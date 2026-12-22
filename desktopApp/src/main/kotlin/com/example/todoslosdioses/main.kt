@@ -124,6 +124,13 @@ private fun TopBarDesktop(
                             }
                         )
                         DropdownMenuItem(
+                            text = { Text("Ver parámetros") },
+                            onClick = {
+                                accionesAbierto = false
+                                actions.onVerParametrosClick()
+                            }
+                        )
+                        DropdownMenuItem(
                             text = { Text("Crear Prueba") },
                             onClick = {
                                 accionesAbierto = false
