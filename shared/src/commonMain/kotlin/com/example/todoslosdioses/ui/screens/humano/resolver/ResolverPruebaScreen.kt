@@ -295,6 +295,42 @@ private fun ContenidoValoracion(
 
 
 @Composable
+private fun ContenidoValoracion(
+    activo: Boolean,
+    onValorar: (Int) -> Unit
+) {
+    var elegida by remember { mutableStateOf<Int?>(null) }
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("Valora del 1 (nada) al 5 (mucho)", style = MaterialTheme.typography.bodySmall)
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceEvenly
+        ) {
+            (1..5).forEach { valor ->
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    RadioButton(
+                        selected = elegida == valor,
+                        onClick = { elegida = valor },
+                        enabled = activo
+                    )
+                    Text("$valor")
+                }
+            }
+        }
+
+        Button(
+            onClick = { elegida?.let { onValorar(it) } },
+            enabled = activo && elegida != null,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Responder")
+        }
+    }
+}
+
+@Composable
 private fun ResultadoCard(resultado: Resultado) {
     val colores = if (resultado.superada) {
         CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)

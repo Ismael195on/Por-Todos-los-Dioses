@@ -115,7 +115,7 @@ private fun PruebaCard(
             PruebaInfo(prueba)
             if (!sePuedeResolver) {
                 Text(
-                    text = "Próximamente",
+                    text = "No soportado / con errores",
                     style = MaterialTheme.typography.bodySmall
                 )
             }
