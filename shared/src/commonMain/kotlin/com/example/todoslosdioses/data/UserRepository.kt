@@ -7,6 +7,8 @@ import com.example.todoslosdioses.model.user.characters.Dios
 import com.example.todoslosdioses.model.user.characters.Humano
 
 interface UserRepository {
+
+    suspend fun crearHumanosEnBaseDatos( humanos: List<Humano>, concurrenciaMaxima: Int): Result<List<Humano>>
     //Crear usuario
     suspend fun createUser(humano: Humano): Result<Humano>
     //Recoger Dioses
