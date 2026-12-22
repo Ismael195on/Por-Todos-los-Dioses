@@ -72,6 +72,7 @@ fun AndroidApp(
 
     var onVerAtributosClick by remember { mutableStateOf({}) }
     var onVerHumanosClick by remember { mutableStateOf({}) }
+    var onVerFalleciodsClick by remember { mutableStateOf({}) }
     var onVerParametrosClick by remember { mutableStateOf({}) }
     var onVerPruebasClick by remember { mutableStateOf({}) }
     var onVerDestinoClick by remember { mutableStateOf({}) }
@@ -144,6 +145,14 @@ fun AndroidApp(
                             selected = false,
                             onClick = {
                                 onVerHumanosClick()
+                                scope.launch { drawerState.close() }
+                            }
+                        )
+                        NavigationDrawerItem(
+                            label = { Text("Ver humanos fallecidos") },
+                            selected = false,
+                            onClick = {
+                                onVerFalleciodsClick()
                                 scope.launch { drawerState.close() }
                             }
                         )
@@ -243,6 +252,7 @@ fun AndroidApp(
             topBar = { actions ->
                 onVerAtributosClick = actions.onVerAtributosClick
                 onVerHumanosClick = actions.onVerHumanosClick
+                onVerFalleciodsClick = actions.onVerFalleciodsClick
                 onVerParametrosClick = actions.onVerParametrosClick
                 onVerDestinoClick = actions.onVerDestinoClick
                 onVerPruebasClick = actions.onVerPruebasClick
