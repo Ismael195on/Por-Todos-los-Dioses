@@ -8,11 +8,13 @@ import com.example.todoslosdioses.data.PruebaRepository
 import com.example.todoslosdioses.data.UserRepository
 import com.example.todoslosdioses.logic.OraculoEleccionLogica
 import com.example.todoslosdioses.logic.OraculoLibreLogica
+import com.example.todoslosdioses.logic.OraculoValoracionLogica
 import com.example.todoslosdioses.logic.PruebaPuntualLogica
 import com.example.todoslosdioses.model.prueba.PruebaBase
 import com.example.todoslosdioses.model.prueba.resultado.Resultado
 import com.example.todoslosdioses.model.prueba.tipo.OraculoEleccion
 import com.example.todoslosdioses.model.prueba.tipo.OraculoLibre
+import com.example.todoslosdioses.model.prueba.tipo.OraculoValoracion
 import com.example.todoslosdioses.model.prueba.tipo.PruebaPuntual
 import com.example.todoslosdioses.model.user.characters.Humano
 import com.example.todoslosdioses.registrarLog
@@ -82,33 +84,35 @@ class ResolverPruebaViewModel : ViewModel() {
     }
 
     fun resolverLibre(respuesta: String) {
-        val pruebaActual = _prueba.value as? OraculoLibre ?: return
-        val humanoId = (Sesion.usuarioActual as? Humano)?.id ?: return
+        val prueba = _prueba.value as? OraculoLibre ?: return
+        val humano = humanoActual() ?: return
 
-        viewModelScope.launch {
-            _guardando.value = true
-            _error.value = null
+        val superada = OraculoLibreLogica.resolver(prueba, respuesta)
+        registrarLog(TAG, "LIBRE: superada = $superada")
 
-            val eval = OraculoLibreLogica.evaluar(pruebaActual, respuesta)
-            val nuevoResultado = Resultado(
-                humanoId = humanoId,
-                superada = eval.superada,
-                deltaDestino = eval.deltaDestino,
-                respuestaTexto = respuesta.trim(),
-                valoracionElegida = eval.porcentajeObtenido,
-                opcionElegida = ""
+        guardarResultado(
+            prueba,
+            humano.id,
+            Resultado(humanoId = humano.id, superada = superada, respuestaTexto = respuesta.trim())
+        )
+    }
+
+    fun resolverValoracion(valoracion: Int) {
+        val prueba = _prueba.value as? OraculoValoracion ?: return
+        val humano = humanoActual() ?: return
+
+        val superada = OraculoValoracionLogica.resolver(prueba, humano, valoracion)
+        registrarLog(TAG, "VALORACION: elegida $valoracion, superada = $superada")
+
+        guardarResultado(
+            prueba,
+            humano.id,
+            Resultado(
+                humanoId = humano.id,
+                superada = superada,
+                valoracionElegida = valoracion.toDouble()
             )
-
-            pruebaRepository.guardarResultado(pruebaActual.id, nuevoResultado)
-                .onSuccess {
-                    _resultado.value = nuevoResultado
-                }
-                .onFailure {
-                    _error.value = it.message ?: "No se pudo guardar el resultado"
-                }
-
-            _guardando.value = false
-        }
+        )
     }
 
     //Comun a todas las pruebas: calcula lo que gana/pierde, guarda el resultado y actualiza el destino
