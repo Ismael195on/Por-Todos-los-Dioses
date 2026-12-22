@@ -37,6 +37,7 @@ fun MainScreen(
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState,
     onVerPruebas: () -> Unit,
+    onMatarClick: () -> Unit,
 ) {
     val usuario = Sesion.usuarioActual
 
@@ -50,8 +51,8 @@ fun MainScreen(
         viewModel.cargarDatos()
     }
 
-    //Lo meto en otro Launched porque probando tardaba en cargar la pantalla, pregunte a la IA y es que hasta que no carga el repositorio no carga
-    //Me recomendo meterlo en otro LaunchedEffect para que se carge en paralelo y no atrase toda la pantalla
+    //Va en otro LaunchedEffect porque cargarDatos() no espera a Firestore:
+    //al entrar numPendientes vale 0, y este se ejecuta cuando llega el número de verdad
     LaunchedEffect(numPendientes) {
         if (numPendientes > 0 && !Sesion.avisoPendientes) {
             Sesion.avisoPendientes = true
@@ -157,11 +158,17 @@ fun MainScreen(
                     Button(onClick = onCambiarPassClick) {
                         Text("Cambiar contraseña")
                     }
+
+                    //Solo Hades puede matar humanos
+                    if (usuario.rol == RolTipo.DIOS && usuario.name.contains("Hades")) {
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        Button(onClick = onMatarClick) {
+                            Text("Matar humano(s)")
+                        }
+                    }
                 }
             }
-
-            //Se eliminaron todos los botones y se trasladaron
-            //al ModelDrawer
 
             Spacer(modifier = Modifier.height(24.dp))
 
@@ -169,7 +176,6 @@ fun MainScreen(
                 text = "Usa el menú para acceder a las opciones disponibles.",
                 style = MaterialTheme.typography.bodyMedium
             )
-
         }
     }
 }
