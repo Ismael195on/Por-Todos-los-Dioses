@@ -13,15 +13,20 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-class HumanosListMuertosViewModel: ViewModel() {
+class HumanosListMuertosViewModel : ViewModel() {
     companion object {
         private const val TAG = "TodosLosDioses-HumanosList-ViewModel"
     }
 
     private val repository: UserRepository = FirestoreUserRepository()
 
+    private var humanosOriginales: List<Humano> = emptyList()
+
     private val _humanos = MutableStateFlow<List<Humano>>(emptyList())
     val humanos: StateFlow<List<Humano>> = _humanos.asStateFlow()
+
+    private val _ordenFechaMuerte = MutableStateFlow(OrdenFechaMuerte.ASCENDENTE)
+    val ordenFechaMuerte: StateFlow<OrdenFechaMuerte> = _ordenFechaMuerte.asStateFlow()
 
     private val _isLoading = MutableStateFlow(true)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
@@ -46,7 +51,8 @@ class HumanosListMuertosViewModel: ViewModel() {
             repository.getHumanosByEstado(false).fold(
                 onSuccess = { lista ->
                     registrarLog(TAG, "CARGAR HUMANOS: ${lista.size} humanos protegidos")
-                    _humanos.value = lista
+                    humanosOriginales = lista
+                    aplicarOrden()
                 },
                 onFailure = { throwable ->
                     registrarLog(TAG, "CARGAR HUMANOS: error: ${throwable.message}")
@@ -55,5 +61,43 @@ class HumanosListMuertosViewModel: ViewModel() {
             )
             _isLoading.value = false
         }
+    }
+
+    fun cambiarOrdenFechaMuerte() {
+        _ordenFechaMuerte.value = when (_ordenFechaMuerte.value) {
+            OrdenFechaMuerte.ASCENDENTE -> OrdenFechaMuerte.DESCENDENTE
+            OrdenFechaMuerte.DESCENDENTE -> OrdenFechaMuerte.ASCENDENTE
+        }
+        aplicarOrden()
+    }
+
+    fun establecerOrdenFechaMuerte(orden: OrdenFechaMuerte) {
+        if (_ordenFechaMuerte.value == orden) return
+        _ordenFechaMuerte.value = orden
+        aplicarOrden()
+    }
+
+    private fun aplicarOrden() {
+        val comparator = Comparator<Humano> { a, b ->
+            val fechaA = a.fechaMuerte
+            val fechaB = b.fechaMuerte
+            when {
+                fechaA == null && fechaB == null -> 0
+                fechaA == null -> 1   // Nulos al final
+                fechaB == null -> -1
+                else -> {
+                    val cmpSegundos = fechaA.seconds.compareTo(fechaB.seconds)
+                    if (cmpSegundos != 0) cmpSegundos
+                    else fechaA.nanoseconds.compareTo(fechaB.nanoseconds)
+                }
+            }
+        }
+
+        val ordenada = when (_ordenFechaMuerte.value) {
+            OrdenFechaMuerte.ASCENDENTE -> humanosOriginales.sortedWith(comparator)
+            OrdenFechaMuerte.DESCENDENTE -> humanosOriginales.sortedWith(comparator.reversed())
+        }
+
+        _humanos.value = ordenada
     }
 }
