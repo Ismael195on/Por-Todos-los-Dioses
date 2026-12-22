@@ -99,8 +99,9 @@ fun ResolverPruebaScreen(
                         onElegir = { opcion -> resolverViewModel.resolverEleccion(opcion) }
                     )
                     is OraculoLibre -> ContenidoLibre(
+                        prueba = pruebaActual,
                         activo = resultado == null && !guardando,
-                        onResponder = {texto -> resolverViewModel.resolverLibre(texto)}
+                        onResponder = { texto -> resolverViewModel.resolverLibre(texto) }
                     )
                     else -> Text("Este tipo de prueba todavía no se puede resolver")
                 }
@@ -202,17 +203,24 @@ private fun ContenidoEleccion(
 
 @Composable
 private fun ContenidoLibre(
+    prueba: OraculoLibre,
     activo: Boolean,
     onResponder: (String) -> Unit
 ) {
-    //Lo que escribe es solo estado de la UI, por eso va en remember y no en el ViewModel
-    var respuesta by remember { mutableStateOf("") }
+    // Lo que escribe es solo estado de la UI, por eso va en remember y no en el ViewModel
+    var respuesta by remember(prueba.id) { mutableStateOf("") }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             text = "Los dioses buscan ciertas palabras en tu respuesta",
             style = MaterialTheme.typography.bodySmall
         )
+        if (prueba.palabrasClave.isNotEmpty()) {
+            Text(
+                text = "Coincidencia mínima requerida: ${prueba.porcentajePalabrasMinimo.roundToInt()} %",
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
         OutlinedTextField(
             value = respuesta,
             onValueChange = { respuesta = it },
@@ -222,7 +230,7 @@ private fun ContenidoLibre(
             modifier = Modifier.fillMaxWidth()
         )
         Button(
-            onClick = { onResponder(respuesta) },
+            onClick = { onResponder(respuesta.trim()) },
             enabled = activo && respuesta.isNotBlank(),
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -230,6 +238,7 @@ private fun ContenidoLibre(
         }
     }
 }
+
 
 @Composable
 private fun ResultadoCard(resultado: Resultado) {

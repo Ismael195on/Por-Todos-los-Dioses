@@ -82,17 +82,33 @@ class ResolverPruebaViewModel : ViewModel() {
     }
 
     fun resolverLibre(respuesta: String) {
-        val prueba = _prueba.value as? OraculoLibre ?: return
-        val humano = humanoActual() ?: return
+        val pruebaActual = _prueba.value as? OraculoLibre ?: return
+        val humanoId = (Sesion.usuarioActual as? Humano)?.id ?: return
 
-        val superada = OraculoLibreLogica.resolver(prueba, respuesta)
-        registrarLog(TAG, "LIBRE: superada = $superada")
+        viewModelScope.launch {
+            _guardando.value = true
+            _error.value = null
 
-        guardarResultado(
-            prueba,
-            humano.id,
-            Resultado(humanoId = humano.id, superada = superada, respuestaTexto = respuesta.trim())
-        )
+            val eval = OraculoLibreLogica.evaluar(pruebaActual, respuesta)
+            val nuevoResultado = Resultado(
+                humanoId = humanoId,
+                superada = eval.superada,
+                deltaDestino = eval.deltaDestino,
+                respuestaTexto = respuesta.trim(),
+                valoracionElegida = eval.porcentajeObtenido,
+                opcionElegida = ""
+            )
+
+            pruebaRepository.guardarResultado(pruebaActual.id, nuevoResultado)
+                .onSuccess {
+                    _resultado.value = nuevoResultado
+                }
+                .onFailure {
+                    _error.value = it.message ?: "No se pudo guardar el resultado"
+                }
+
+            _guardando.value = false
+        }
     }
 
     //Comun a todas las pruebas: calcula lo que gana/pierde, guarda el resultado y actualiza el destino
