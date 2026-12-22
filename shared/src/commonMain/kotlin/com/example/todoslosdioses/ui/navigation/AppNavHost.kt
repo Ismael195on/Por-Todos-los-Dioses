@@ -24,6 +24,7 @@ import com.example.todoslosdioses.ui.screens.humano.resolver.ResolverPruebaScree
 import com.example.todoslosdioses.ui.screens.cambiarPass.CambiarPassScreen
 import com.example.todoslosdioses.ui.screens.dios.matar.MatarScreen
 import com.example.todoslosdioses.ui.screens.humano.muerto.ResumenVidaScreen
+import com.example.todoslosdioses.ui.screens.listaHumanos.muertos.HumanosListMuertosScreen
 import com.example.todoslosdioses.ui.screens.parametros.ParametrosScreen
 
 object Destinations {
@@ -40,6 +41,7 @@ object Destinations {
     const val MI_DESTINO = "miDestino"
     const val CAMBIAR_PASS = "cambiarPass"
     const val PARAMETROS = "parametros"
+    const val FALLECIDOS = "fallecidos"
     const val MATAR = "matar"
 }
 
@@ -146,6 +148,10 @@ fun AppNavHost(
             ParametrosScreen(
                 onVolverClick = { navController.popBackStack() }
             )
+        }
+
+        composable(Destinations.FALLECIDOS) {
+            HumanosListMuertosScreen()
         }
 
         composable(Destinations.MATAR) {
