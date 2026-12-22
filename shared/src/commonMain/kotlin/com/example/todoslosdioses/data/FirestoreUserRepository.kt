@@ -8,6 +8,9 @@ import com.example.todoslosdioses.registrarLog
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.firestore.firestore
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlin.getOrElse
 
 private const val USERS_COLLECTION = Collections.USUARIOS
@@ -19,11 +22,45 @@ class FirestoreUserRepository : UserRepository {
         return try {
             collection.document(humano.id).set(humano.toDocument())
             Result.success(humano)
-        } catch (e: kotlinx.coroutines.CancellationException) {
+        } catch (e: CancellationException) {
             throw e
         } catch (e: Throwable) {
             registrarLog("FirestoreUserRepo", "Error en createUser: ${e.message}")
             Result.failure(e)
+        }
+    }
+
+    // Guarda un lote de humanos en Firestore reutilizando createUser
+    override suspend fun crearHumanosEnBaseDatos(
+        humanos: List<Humano>,
+        concurrenciaMaxima: Int
+    ): Result<List<Humano>> = coroutineScope {
+        if (humanos.isEmpty()) return@coroutineScope Result.success(emptyList())
+
+        val guardados = mutableListOf<Humano>()
+        val errores = mutableListOf<Throwable>()
+
+        humanos.chunked(concurrenciaMaxima).forEach { lote ->
+            val resultados = lote.map { humano ->
+                async { createUser(humano) }
+            }.awaitAll()
+
+            resultados.forEach { res ->
+                res.onSuccess { guardados += it }
+                    .onFailure { errores += it }
+            }
+        }
+
+        if (errores.isNotEmpty() && guardados.isEmpty()) {
+            Result.failure(errores.first())
+        } else {
+            if (errores.isNotEmpty()) {
+                registrarLog(
+                    "FirestoreUserRepo",
+                    "Se guardaron ${guardados.size}/${humanos.size} humanos (${errores.size} errores)"
+                )
+            }
+            Result.success(guardados)
         }
     }
 
@@ -36,7 +73,7 @@ class FirestoreUserRepository : UserRepository {
                 .map { doc -> doc.data<UserDocument>().copy(id = doc.id).toDomain() }
                 .filterIsInstance<Dios>()
             Result.success(dioses)
-        } catch (e: kotlinx.coroutines.CancellationException) {
+        } catch (e: CancellationException) {
             throw e
         } catch (e: Throwable) {
             registrarLog("FirestoreUserRepo", "Error en getDioses: ${e.message}")
@@ -53,7 +90,7 @@ class FirestoreUserRepository : UserRepository {
             }
             Result.success(documento.data<UserDocument>().copy(id = documento.id).toDomain())
             //Mismas excepciones
-        } catch (e: kotlinx.coroutines.CancellationException) {
+        } catch (e: CancellationException) {
             throw e
         } catch (e: Throwable) {
             registrarLog("FirestoreUserRepo", "Error en getUser: ${e.message}")
@@ -114,7 +151,7 @@ class FirestoreUserRepository : UserRepository {
         return try {
             collection.document(humanoId).update("destinoNeto" to destino)
             Result.success(Unit)
-        } catch (e: kotlinx.coroutines.CancellationException) {
+        } catch (e: CancellationException) {
             throw e
         } catch (e: Throwable) {
             registrarLog("FirestoreUserRepo", "Error en actualizarDestino: ${e.message}")
@@ -131,7 +168,7 @@ class FirestoreUserRepository : UserRepository {
                 .filterIsInstance<Humano>()
                 .filter { it.diosProtectorId == diosId }
             Result.success(humanos)
-        } catch (e: kotlinx.coroutines.CancellationException) {
+        } catch (e: CancellationException) {
             throw e
         } catch (e: Throwable) {
             registrarLog("FirestoreUserRepo", "Error en getHumanosProtegidos: ${e.message}")
@@ -144,10 +181,10 @@ class FirestoreUserRepository : UserRepository {
             val snapshot = getUser(diosId).getOrElse { return Result.failure(it) }
 
             Result.success(snapshot.caracteristicas)
-        } catch (e: kotlinx.coroutines.CancellationException) {
+        } catch (e: CancellationException) {
             throw e
         } catch (e: Throwable) {
-            registrarLog("FirestoreUserRepo", "Error en getHumanosProtegidos: ${e.message}")
+            registrarLog("FirestoreUserRepo", "Error en getCaracteristicasDios: ${e.message}")
             Result.failure(e)
         }
     }
@@ -162,7 +199,7 @@ class FirestoreUserRepository : UserRepository {
             collection.document(diosId)
                 .update(campo to nuevoValor)
             Result.success(Unit)
-        } catch (e: kotlinx.coroutines.CancellationException) {
+        } catch (e: CancellationException) {
             throw e
         } catch (e: Throwable) {
             registrarLog("FirestoreUserRepo", "Error en updateCaracteristicaDios: ${e.message}")
@@ -174,7 +211,7 @@ class FirestoreUserRepository : UserRepository {
         return try {
             collection.document(userId).update("fotoUrl" to fotoUrl)
             Result.success(Unit)
-        } catch (e: kotlinx.coroutines.CancellationException) {
+        } catch (e: CancellationException) {
             throw e
         } catch (e: Throwable) {
             registrarLog("FirestoreUserRepo", "Error en updateFotoPerfil: ${e.message}")
