@@ -26,6 +26,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.todoslosdioses.model.prueba.PruebaBase
 import com.example.todoslosdioses.model.prueba.tipo.OraculoEleccion
 import com.example.todoslosdioses.model.prueba.tipo.OraculoLibre
+import com.example.todoslosdioses.model.prueba.tipo.OraculoValoracion
 import com.example.todoslosdioses.model.prueba.tipo.PruebaPuntual
 
 @Composable
@@ -100,7 +101,7 @@ private fun PruebaCard(
     onClick: () -> Unit
 ) {
     //para que compile, hay que añadir conforme se desarrolle las 4 tipos de prueba
-    val sePuedeResolver = prueba is PruebaPuntual || prueba is OraculoEleccion || prueba is OraculoLibre
+    val sePuedeResolver = prueba is PruebaPuntual || prueba is OraculoEleccion || prueba is OraculoLibre || prueba is OraculoValoracion
 
     Card(
         onClick = onClick,
@@ -114,7 +115,7 @@ private fun PruebaCard(
             PruebaInfo(prueba)
             if (!sePuedeResolver) {
                 Text(
-                    text = "Próximamente",
+                    text = "No soportado / con errores",
                     style = MaterialTheme.typography.bodySmall
                 )
             }
