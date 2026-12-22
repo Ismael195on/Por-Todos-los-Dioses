@@ -22,6 +22,7 @@ import com.example.todoslosdioses.ui.screens.purebas.create.CreatePruebasScreen
 import com.example.todoslosdioses.ui.screens.registro.RegistroScreen
 import com.example.todoslosdioses.ui.screens.humano.resolver.ResolverPruebaScreen
 import com.example.todoslosdioses.ui.screens.cambiarPass.CambiarPassScreen
+import com.example.todoslosdioses.ui.screens.dios.matar.MatarScreen
 import com.example.todoslosdioses.ui.screens.humano.muerto.ResumenVidaScreen
 import com.example.todoslosdioses.ui.screens.listaHumanos.muertos.HumanosListMuertosScreen
 import com.example.todoslosdioses.ui.screens.parametros.ParametrosScreen
@@ -41,6 +42,7 @@ object Destinations {
     const val CAMBIAR_PASS = "cambiarPass"
     const val PARAMETROS = "parametros"
     const val FALLECIDOS = "fallecidos"
+    const val MATAR = "matar"
 }
 
 @Composable
@@ -82,7 +84,8 @@ fun AppNavHost(
                 MainScreen(
                     snackbarHostState = snackbarHostState,
                     onVerPruebas = { navController.navigate(Destinations.PRUEBAS_PENDIENTES) },
-                    onCambiarPassClick = { navController.navigate(Destinations.CAMBIAR_PASS) }
+                    onCambiarPassClick = { navController.navigate(Destinations.CAMBIAR_PASS) },
+                    onMatarClick = { navController.navigate(Destinations.MATAR) }
                 )
             }
         }
@@ -150,7 +153,10 @@ fun AppNavHost(
         composable(Destinations.FALLECIDOS) {
             HumanosListMuertosScreen()
         }
-    }
 
+        composable(Destinations.MATAR) {
+            MatarScreen()
+        }
+    }
 }
 
