@@ -100,13 +100,16 @@ fun ResolverPruebaScreen(
                         onElegir = { opcion -> resolverViewModel.resolverEleccion(opcion) }
                     )
                     is OraculoLibre -> ContenidoLibre(
+                        prueba = pruebaActual,
                         activo = resultado == null && !guardando,
-                        onResponder = {texto -> resolverViewModel.resolverLibre(texto)}
+                        onResponder = { texto -> resolverViewModel.resolverLibre(texto) }
                     )
                     is OraculoValoracion -> ContenidoValoracion(
+                        prueba = pruebaActual,
                         activo = resultado == null && !guardando,
                         onValorar = { valor -> resolverViewModel.resolverValoracion(valor) }
                     )
+
                     else -> Text("Este tipo de prueba todavía no se puede resolver")
                 }
 
@@ -207,17 +210,24 @@ private fun ContenidoEleccion(
 
 @Composable
 private fun ContenidoLibre(
+    prueba: OraculoLibre,
     activo: Boolean,
     onResponder: (String) -> Unit
 ) {
-    //Lo que escribe es solo estado de la UI, por eso va en remember y no en el ViewModel
-    var respuesta by remember { mutableStateOf("") }
+    // Lo que escribe es solo estado de la UI, por eso va en remember y no en el ViewModel
+    var respuesta by remember(prueba.id) { mutableStateOf("") }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             text = "Los dioses buscan ciertas palabras en tu respuesta",
             style = MaterialTheme.typography.bodySmall
         )
+        if (prueba.palabrasClave.isNotEmpty()) {
+            Text(
+                text = "Coincidencia mínima requerida: ${prueba.porcentajePalabrasMinimo.roundToInt()} %",
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
         OutlinedTextField(
             value = respuesta,
             onValueChange = { respuesta = it },
@@ -227,7 +237,7 @@ private fun ContenidoLibre(
             modifier = Modifier.fillMaxWidth()
         )
         Button(
-            onClick = { onResponder(respuesta) },
+            onClick = { onResponder(respuesta.trim()) },
             enabled = activo && respuesta.isNotBlank(),
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -235,6 +245,54 @@ private fun ContenidoLibre(
         }
     }
 }
+
+
+@Composable
+private fun ContenidoValoracion(
+    prueba: OraculoValoracion,
+    activo: Boolean,
+    onValorar: (Int) -> Unit
+) {
+    val humano = Sesion.usuarioActual as? Humano
+    val valorAtributo = humano?.caracteristicas?.getValorAtributo(prueba.atributo) ?: 0
+    var valoracion by remember(prueba.id) { mutableStateOf<Int?>(null) }
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            text = "Elige una valoración del 1 al 5",
+            style = MaterialTheme.typography.bodySmall
+        )
+        Text(
+            text = "Tu ${prueba.atributo.texto().lowercase()}: $valorAtributo de 5",
+            style = MaterialTheme.typography.bodySmall
+        )
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            (1..5).forEach { nota ->
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    RadioButton(
+                        selected = valoracion == nota,
+                        onClick = { valoracion = nota },
+                        enabled = activo
+                    )
+                    Text(nota.toString())
+                }
+            }
+        }
+
+        Button(
+            onClick = { valoracion?.let { onValorar(it) } },
+            enabled = activo && valoracion != null,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Enviar valoración")
+        }
+    }
+}
+
 
 @Composable
 private fun ContenidoValoracion(

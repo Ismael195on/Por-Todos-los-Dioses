@@ -61,7 +61,7 @@ class AsignarPruebaViewModel : ViewModel() {
                 onSuccess = { lista ->
                     registrarLog(TAG, "CARGAR: ${lista.size} pruebas pendientes")
                     _pruebas.value = lista
-                    val validIds = lista.filterIsInstance<PruebaPuntual>().map { it.id }.toSet()
+                    val validIds = lista.map { it.id }.toSet()
                     _seleccionadas.update { it.intersect(validIds) }
                 },
                 onFailure = { throwable ->
@@ -83,13 +83,14 @@ class AsignarPruebaViewModel : ViewModel() {
 
     fun toggleSeleccion(pruebaId: String) {
         if (!_modoSeleccion.value) return
-        val esValida = _pruebas.value.any { it.id == pruebaId && it is PruebaPuntual }
-        if (!esValida) return
+        val existe = _pruebas.value.any { it.id == pruebaId }
+        if (!existe) return
 
         _seleccionadas.update { actual ->
             if (pruebaId in actual) actual - pruebaId else actual + pruebaId
         }
     }
+
 
     fun limpiarSeleccion() {
         _seleccionadas.value = emptySet()

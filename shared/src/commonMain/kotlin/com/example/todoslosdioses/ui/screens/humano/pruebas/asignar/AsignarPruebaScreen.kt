@@ -29,6 +29,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.todoslosdioses.model.prueba.PruebaBase
 import com.example.todoslosdioses.model.prueba.asignacion.Asignacion
+import com.example.todoslosdioses.model.prueba.tipo.OraculoEleccion
+import com.example.todoslosdioses.model.prueba.tipo.OraculoLibre
+import com.example.todoslosdioses.model.prueba.tipo.OraculoValoracion
 import com.example.todoslosdioses.model.prueba.tipo.PruebaPuntual
 import com.example.todoslosdioses.ui.screens.humano.pruebas.PruebaInfo
 
@@ -153,6 +156,14 @@ fun AsignarPruebaScreen(
     }
 }
 
+private fun PruebaBase.esSoportadaParaAsignar(): Boolean = when (this) {
+    is PruebaPuntual,
+    is OraculoEleccion,
+    is OraculoLibre,
+    is OraculoValoracion -> true
+    else -> true // Cambia a false si tienes subclases experimentales que no quieres asignar
+}
+
 @Composable
 private fun PruebaCard(
     prueba: PruebaBase,
@@ -162,16 +173,16 @@ private fun PruebaCard(
     onAsignar: (Asignacion, String) -> Unit,
     onAsignarATodos: (Asignacion, String) -> Unit
 ) {
-    val sePuedeResolver = prueba is PruebaPuntual
+    val sePuedeAsignar = prueba.esSoportadaParaAsignar()
     val asignacion = remember(prueba.id) { Asignacion() }
 
     Card(
         onClick = {
-            if (sePuedeResolver && modoSeleccion) {
+            if (sePuedeAsignar && modoSeleccion) {
                 onToggleSeleccion()
             }
         },
-        enabled = sePuedeResolver && modoSeleccion,
+        enabled = sePuedeAsignar && modoSeleccion,
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
@@ -185,7 +196,7 @@ private fun PruebaCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                if (modoSeleccion && sePuedeResolver) {
+                if (modoSeleccion && sePuedeAsignar) {
                     Checkbox(
                         checked = seleccionada,
                         onCheckedChange = { onToggleSeleccion() }
@@ -197,7 +208,7 @@ private fun PruebaCard(
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     PruebaInfo(prueba)
-                    if (!sePuedeResolver) {
+                    if (!sePuedeAsignar) {
                         Text(
                             text = "Próximamente",
                             style = MaterialTheme.typography.bodySmall
@@ -206,7 +217,7 @@ private fun PruebaCard(
                 }
             }
 
-            if (!sePuedeResolver) {
+            if (!sePuedeAsignar) {
                 Button(
                     enabled = false,
                     onClick = {},

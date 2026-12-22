@@ -5,7 +5,6 @@ import com.example.todoslosdioses.model.user.characters.Humano
 import kotlin.math.abs
 
 object OraculoValoracionLogica {
-
     private const val DIFERENCIA_MAXIMA = 1
 
     fun resolver(prueba: OraculoValoracion, humano: Humano, valoracion: Int): Boolean {
